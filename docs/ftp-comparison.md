@@ -1,6 +1,6 @@
 # 小さなファイルの連続転送と FTP 接続の寿命
 
-[配布用の FTP プラグイン](../src/RemoteFileTransfer/) はこの測定後に標準改良版を採用しました。再現用に比較時点の実装を残しています。[比較用プロジェクト](../tests/FtpComparison/) はソリューションから独立しており、通常のビルドでは FluentFTP を復元しません。
+[配布用の FTP プラグイン](../src/Common.Net.Providers/FileTransfer.md) はこの測定後に標準改良版を採用しました。再現用に比較時点の実装を残しています。[比較用プロジェクト](../tests/FtpComparison/) はソリューションから独立しており、通常のビルドでは FluentFTP を復元しません。
 
 ## 比較条件
 

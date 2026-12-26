@@ -6,8 +6,8 @@
     <AutoGenerateBindingRedirects>true</AutoGenerateBindingRedirects>
   </PropertyGroup>
   <ItemGroup>
-    <ProjectReference Include="../../src/RemoteShell/RemoteShell.csproj" />
+    <ProjectReference Include="../../src/Common.Net.Providers/Common.Net.Providers.csproj" />
     <None Update="remote.xml;remote.mock.xml;remote.plugin.xml" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
-  <Import Project="../../src/RemoteShell/Plugins.targets" />
+  <Import Project="../../src/Common.Net.Providers/ShellPlugins.targets" />
 </Project>

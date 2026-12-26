@@ -1,9 +1,9 @@
 <Project>
   <!-- Imported only by the demo and its tests. The loader has no provider references. -->
   <ItemGroup>
-    <TransferPlugin Include="$(MSBuildThisFileDirectory)../RemoteFileTransfer.Ftp/RemoteFileTransfer.Ftp.csproj" />
-    <TransferPlugin Include="$(MSBuildThisFileDirectory)../RemoteFileTransfer.Scp/RemoteFileTransfer.Scp.csproj" />
-    <TransferPlugin Include="$(MSBuildThisFileDirectory)../RemoteFileTransfer.Mock/RemoteFileTransfer.Mock.csproj" />
+    <TransferPlugin Include="$(MSBuildThisFileDirectory)../Common.Net.Providers.Ftp/Common.Net.Providers.Ftp.csproj" />
+    <TransferPlugin Include="$(MSBuildThisFileDirectory)../Common.Net.Providers.Scp/Common.Net.Providers.Scp.csproj" />
+    <TransferPlugin Include="$(MSBuildThisFileDirectory)../Common.Net.Providers.Mock/Common.Net.Providers.Mock.csproj" />
     <ProjectReference Include="@(TransferPlugin)" ReferenceOutputAssembly="false" PrivateAssets="all" />
   </ItemGroup>
   <Target Name="CopyTransferPlugins" AfterTargets="Build">
@@ -12,7 +12,7 @@
     </MSBuild>
     <ItemGroup>
       <TransferPluginFiles Include="%(TransferPluginPaths.RootDir)%(TransferPluginPaths.Directory)*.dll"
-                        Exclude="%(TransferPluginPaths.RootDir)%(TransferPluginPaths.Directory)RemoteFileTransfer.Abstractions.dll;%(TransferPluginPaths.RootDir)%(TransferPluginPaths.Directory)Common.Net.Transfers.dll" />
+                        Exclude="%(TransferPluginPaths.RootDir)%(TransferPluginPaths.Directory)Common.Net.Providers.dll;%(TransferPluginPaths.RootDir)%(TransferPluginPaths.Directory)Common.Net.Transfers.dll" />
     </ItemGroup>
     <Copy SourceFiles="@(TransferPluginFiles)" DestinationFolder="$(TargetDir)Plugins" SkipUnchangedFiles="true" />
   </Target>

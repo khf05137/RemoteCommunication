@@ -21,15 +21,15 @@ namespace Common.Net.Providers
                 switch (settings.Protocol?.Trim().ToUpperInvariant())
                 {
                     case "SSH":
-                        file = "RemoteShell.Ssh.dll";
-                        type = "Common.Net.Providers.Shell.SshProvider";
+                        file = "Common.Net.Providers.Ssh.dll";
+                        type = "Common.Net.Providers.Ssh.SshProvider";
                         break;
                     case "TELNET":
-                        file = "RemoteShell.Telnet.dll";
-                        type = "Common.Net.Providers.Shell.TelnetProvider";
+                        file = "Common.Net.Providers.Telnet.dll";
+                        type = "Common.Net.Providers.Telnet.TelnetProvider";
                         break;
                     case "MOCK":
-                        file = "RemoteShell.Mock.dll";
+                        file = "Common.Net.Providers.Mock.dll";
                         type = "Common.Net.Providers.Mock.MockShellProvider";
                         break;
                     default: throw new ArgumentException("Specify Protocol or both Assembly and Type.");

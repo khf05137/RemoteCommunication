@@ -1,6 +1,6 @@
 # Telnet / SSH 共通コマンド実行
 
-Visual Studio 2022 でルートの RemoteCommunication.sln を開き、NuGet を復元して [RemoteShellDemo](../../samples/RemoteShellDemo/) をスタートアップに指定します。.NET Framework 4.8 / C# 7.3 が対象です。既存アプリからは RemoteShell.csproj を参照してください。
+Visual Studio 2022 でルートの RemoteCommunication.sln を開き、NuGet を復元して [RemoteShellDemo](../../samples/RemoteShellDemo/) をスタートアップに指定します。.NET Framework 4.8 / C# 7.3 が対象です。既存アプリからは Common.Net.Providers.csproj を参照してください。
 
 ## 接続プラグインを選ぶ
 
@@ -11,12 +11,12 @@ Visual Studio 2022 でルートの RemoteCommunication.sln を開き、NuGet を
 
 | Protocol | Assembly | Type |
 |---|---|---|
-| SSH | RemoteShell.Ssh.dll | Common.Net.Providers.Shell.SshProvider |
-| Telnet | RemoteShell.Telnet.dll | Common.Net.Providers.Shell.TelnetProvider |
-| Mock | RemoteShell.Mock.dll | Common.Net.Providers.Mock.MockShellProvider |
+| SSH | Common.Net.Providers.Ssh.dll | Common.Net.Providers.Ssh.SshProvider |
+| Telnet | Common.Net.Providers.Telnet.dll | Common.Net.Providers.Telnet.TelnetProvider |
+| Mock | Common.Net.Providers.Mock.dll | Common.Net.Providers.Mock.MockShellProvider |
 
 ```xml
-<Remote Assembly="RemoteShell.Ssh.dll" Type="Common.Net.Providers.Shell.SshProvider">
+<Remote Assembly="Common.Net.Providers.Ssh.dll" Type="Common.Net.Providers.Ssh.SshProvider">
   <Host>127.0.0.1</Host>
   <Port>22</Port>
   <User>testuser</User>
@@ -29,7 +29,7 @@ Port を指定すると SshPort / TelnetPort より優先します。認証情�
 [デモ用設定](../../samples/RemoteShellDemo/remote.plugin.xml) は次の XML です。DataSource は設定 XML からの相対パスで、[応答ファイル](../../samples/RemoteShellDemo/remote.mock.xml) の Reply 要素を読みます。設定に直接 Reply を書く場合は DataSource を省略します。
 
 ```xml
-<Remote Assembly="RemoteShell.Mock.dll" Type="Common.Net.Providers.Mock.MockShellProvider">
+<Remote Assembly="Common.Net.Providers.Mock.dll" Type="Common.Net.Providers.Mock.MockShellProvider">
   <DataSource>remote.mock.xml</DataSource>
 </Remote>
 ```
@@ -43,19 +43,19 @@ $dir = '.\\samples\\RemoteShellDemo\\bin\\Release\\net48'
 
 ## ビルドと配布
 
-デモとテストは [Plugins.targets](Plugins.targets) で全プラグインをビルドし、各出力先の Plugins にコピーします。独自のアプリでは次の配置にします。
+デモとテストは [ShellPlugins.targets](ShellPlugins.targets) でシェル用プラグインをビルドし、各出力先の Plugins にコピーします。独自のアプリでは次の配置にします。
 
-1. EXE と同じ場所に RemoteShell.dll と RemoteShell.Abstractions.dll を配置します。DLL 参照の場合は両方を参照します。
-2. EXE 横の Plugins フォルダーに必要なプロバイダーのビルド出力から DLL をコピーします。RemoteShell.Abstractions.dll は EXE 横のものを共用します。Telnet は Common.Net.Telnet.dll、SSH は Common.Net.Ssh.dll、Renci.SshNet.dll とその依存 DLL も必要です。SSH の .NET Framework 向けバインドリダイレクトは [App.config](../../samples/RemoteShellDemo/App.config) を参照してください。
-3. 製品で模擬応答を禁止する場合は配布物から RemoteShell.Mock.dll と模擬設定を除きます。古い DLL が残らないよう空の配布先で確認してください。
+1. EXE と同じ場所に Common.Net.Providers.dll と Common.Net.Transfers.dll を配置します。
+2. EXE 横の Plugins フォルダーに必要なプロバイダーのビルド出力から DLL をコピーします。Common.Net.Providers.dll と Common.Net.Transfers.dll は EXE 横のものを共用します。Telnet は Common.Net.Telnet.dll、SSH は Common.Net.Ssh.dll、Renci.SshNet.dll とその依存 DLL も必要です。SSH の .NET Framework 向けバインドリダイレクトは [App.config](../../samples/RemoteShellDemo/App.config) を参照してください。
+3. 製品で模擬応答を禁止する場合は配布物から Common.Net.Providers.Mock.dll と模擬設定を除きます。古い DLL が残らないよう空の配布先で確認してください。
 
 プラグインはアプリの権限で動作し、接続パスワードも受け取ります。設定と Plugins は管理者など信頼できる人だけが変更できるようにします。Assembly にパスは指定できません。DLL の欠落、型不一致、接続失敗時には例外を返し、別の通信方式には切り替えません。
 
 ## 独自プラグインの追加
 
-[RemoteShell.Abstractions](../RemoteShell.Abstractions/Contracts.cs) を参照するクラスライブラリを作り、引数なしの public コンストラクターを持つ public クラスに IRemoteShellProvider を実装します。OpenAsync は接続済みの IRemoteShell を返します。接続途中の失敗時はプロバイダーがリソースを解放し、成功後は呼び出し側がセッションを Dispose します。独自の XML 要素は RemoteSettings.Options から取得できます。
+[Common.Net.Providers](../Common.Net.Providers/ShellContracts.cs) を参照するクラスライブラリを作り、引数なしの public コンストラクターを持つ public クラスに IRemoteShellProvider を実装します。OpenAsync は接続済みの IRemoteShell を返します。接続途中の失敗時はプロバイダーがリソースを解放し、成功後は呼び出し側がセッションを Dispose します。独自の XML 要素は RemoteSettings.Options から取得できます。
 
-例として [MockShellProvider](../RemoteShell.Mock/MockProvider.cs) を参照してください。共通インターフェースを維持する限り、追加の DLL と依存 DLL を Plugins に配置し、Assembly と Type を変更してアプリを再起動すれば利用できます。ロード済みの DLL の実行中の置換には対応しません。
+例として [MockShellProvider](../Common.Net.Providers.Mock/MockShellProvider.cs) を参照してください。共通インターフェースを維持する限り、追加の DLL と依存 DLL を Plugins に配置し、Assembly と Type を変更してアプリを再起動すれば利用できます。ロード済みの DLL の実行中の置換には対応しません。
 
 ## OpenAsync から実通信なしで動かす
 
@@ -131,7 +131,7 @@ using (var shell = await RemoteShell.OpenAsync(settings, password, token))
 - Output はコマンド終了後の行配列です。端末上の標準出力と標準エラーを含みます。RawLog は受信したテキストで、エコーや末尾のプロンプトも含みます。機密情報の記録に注意してください。エコーしない端末では StripEcho を false にしてください。
 - 対象は UTF-8、PS1 を変更できる対話型 Linux シェル、パスワード認証です。単一行で完結する信頼済みのコマンドを渡します。固定プロンプト __READY__> の再出現を完了とみなすため、終了コードや成功は判定しません。プロンプト変更、同じ文字列の出力、制御シーケンス、バックグラウンド出力、追加入力を伴う操作には向きません。応答上限は 4,194,304 文字です。
 - 実行中のタイムアウト、キャンセル、切断後は接続を破棄し再接続します。リモート処理の停止は保証されないので、更新系コマンドの再実行前は状態を確認してください。
-- [Telnet プラグイン](../RemoteShell.Telnet/) が [Common.Net.Telnet](../Common.Net.Telnet/) を参照します。[SSH プラグイン](../RemoteShell.Ssh/) は [Common.Net.Ssh](../Common.Net.Ssh/) の SshClient を利用します。
+- [Telnet プラグイン](../Common.Net.Providers.Telnet/) が [Common.Net.Telnet](../Common.Net.Telnet/) を参照します。[SSH プラグイン](../Common.Net.Providers.Ssh/) は [Common.Net.Ssh](../Common.Net.Ssh/) の SshClient を利用します。
 
 [Telnet 実装の解説](https://khf05137.github.io/tech-notes/articles/telnet-client/) / [SSH.NET](https://www.nuget.org/packages/SSH.NET/2026.0.1) / [ShellStream](https://sshnet.github.io/SSH.NET/api/Renci.SshNet.ShellStream.html)
 

@@ -21,15 +21,15 @@ namespace Common.Net.Providers
                 switch (settings.Protocol?.Trim().ToUpperInvariant())
                 {
                     case "SCP":
-                        file = "RemoteFileTransfer.Scp.dll";
-                        type = "Common.Net.Providers.FileTransfer.ScpProvider";
+                        file = "Common.Net.Providers.Scp.dll";
+                        type = "Common.Net.Providers.Scp.ScpProvider";
                         break;
                     case "FTP":
-                        file = "RemoteFileTransfer.Ftp.dll";
-                        type = "Common.Net.Providers.FileTransfer.FtpProvider";
+                        file = "Common.Net.Providers.Ftp.dll";
+                        type = "Common.Net.Providers.Ftp.FtpProvider";
                         break;
                     case "MOCK":
-                        file = "RemoteFileTransfer.Mock.dll";
+                        file = "Common.Net.Providers.Mock.dll";
                         type = "Common.Net.Providers.Mock.MockFileTransferProvider";
                         break;
                     default: throw new ArgumentException("Specify Protocol or both Assembly and Type.");

@@ -22,8 +22,8 @@ namespace RemoteShellTests
             StringAssert.Contains(error.Message, "Host");
 
             options.Protocol = null;
-            options.Assembly = "RemoteShell." + protocol + ".dll";
-            options.Type = "Common.Net.Providers.Shell." + protocol + "Provider";
+            options.Assembly = "Common.Net.Providers." + protocol + ".dll";
+            options.Type = "Common.Net.Providers." + protocol + "." + protocol + "Provider";
             var explicitError = await Assert.ThrowsExceptionAsync<ArgumentException>(
                 () => RemoteShell.OpenAsync(options, "example"));
             Assert.AreEqual(error.Message, explicitError.Message);
@@ -35,7 +35,7 @@ namespace RemoteShellTests
             var path = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "remote.plugin.xml");
             using (var shell = await RemoteShell.OpenAsync(RemoteSettings.Load(path), null))
             {
-                Assert.AreEqual("RemoteShell.Mock", shell.GetType().Assembly.GetName().Name);
+                Assert.AreEqual("Common.Net.Providers.Mock", shell.GetType().Assembly.GetName().Name);
                 Assert.AreEqual("/tmp", (await shell.ExecuteAsync("pwd")).Output[0]);
             }
         }
@@ -43,17 +43,23 @@ namespace RemoteShellTests
         [TestMethod]
         public void LoaderReferencesNoTransports()
         {
-            var names = typeof(RemoteShell).Assembly.GetReferencedAssemblies().Select(a => a.Name).ToArray();
-            foreach (var name in new[] { "Common.Net.Telnet", "Renci.SshNet", "RemoteShell.Telnet",
-                "RemoteShell.Mock", "RemoteShell.Ssh" })
+            var assembly = typeof(RemoteShell).Assembly;
+            Assert.AreEqual("Common.Net.Providers", assembly.GetName().Name);
+            Assert.AreSame(assembly, typeof(RemoteFileTransfer).Assembly);
+            Assert.AreSame(assembly, typeof(IRemoteShellProvider).Assembly);
+            Assert.AreSame(assembly, typeof(IFileTransferProvider).Assembly);
+            var names = assembly.GetReferencedAssemblies().Select(a => a.Name).ToArray();
+            Assert.IsFalse(names.Any(name => name.StartsWith("Common.Net.Providers.", StringComparison.Ordinal)));
+            foreach (var name in new[] { "Common.Net.Telnet", "Common.Net.Ssh", "Common.Net.Ftp",
+                "Common.Net.Scp", "Renci.SshNet" })
                 CollectionAssert.DoesNotContain(names, name);
         }
 
         [DataTestMethod]
-        [DataRow("../RemoteShell.Mock.dll")]
-        [DataRow(@"..\RemoteShell.Mock.dll")]
-        [DataRow(@"C:\RemoteShell.Mock.dll")]
-        [DataRow("RemoteShell.Mock.exe")]
+        [DataRow("../Common.Net.Providers.Mock.dll")]
+        [DataRow(@"..\Common.Net.Providers.Mock.dll")]
+        [DataRow(@"C:\Common.Net.Providers.Mock.dll")]
+        [DataRow("Common.Net.Providers.Mock.exe")]
         [DataRow((string)null)]
         public async Task RejectsInvalidPluginName(string file)
         {
@@ -66,7 +72,7 @@ namespace RemoteShellTests
         {
             var s = new RemoteSettings { Assembly = "Absent.dll", Type = "Missing.Provider" };
             await Assert.ThrowsExceptionAsync<FileNotFoundException>(() => RemoteShell.OpenAsync(s, null));
-            s.Assembly = "RemoteShell.Mock.dll";
+            s.Assembly = "Common.Net.Providers.Mock.dll";
             await Assert.ThrowsExceptionAsync<TypeLoadException>(() => RemoteShell.OpenAsync(s, null));
             s.Protocol = "SSH";
             await Assert.ThrowsExceptionAsync<ArgumentException>(() => RemoteShell.OpenAsync(s, null));

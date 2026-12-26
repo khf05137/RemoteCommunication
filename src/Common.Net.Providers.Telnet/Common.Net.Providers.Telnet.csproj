@@ -1,12 +1,12 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <RootNamespace>Common.Net.Providers.FileTransfer</RootNamespace>
+    <RootNamespace>Common.Net.Providers.Telnet</RootNamespace>
     <TargetFramework>net48</TargetFramework>
     <LangVersion>7.3</LangVersion>
     <CopyLocalLockFileAssemblies>true</CopyLocalLockFileAssemblies>
   </PropertyGroup>
   <ItemGroup>
-    <ProjectReference Include="../RemoteFileTransfer.Abstractions/RemoteFileTransfer.Abstractions.csproj" />
-    <ProjectReference Include="../Common.Net.Ftp/Common.Net.Ftp.csproj" />
+    <ProjectReference Include="../Common.Net.Providers/Common.Net.Providers.csproj" />
+    <ProjectReference Include="../Common.Net.Telnet/Common.Net.Telnet.csproj" />
   </ItemGroup>
 </Project>

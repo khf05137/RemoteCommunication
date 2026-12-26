@@ -1,6 +1,6 @@
 # RemoteFileTransfer — FTP / SCP / Mock
 
-.NET Framework 4.8、C# 7.3。Visual Studio 2022 でルートの RemoteCommunication.sln を開き、RemoteFileTransferDemo をビルドします。コマンド実行用の [RemoteShell](../RemoteShell/) と独立して設定できます。
+.NET Framework 4.8、C# 7.3。Visual Studio 2022 でルートの RemoteCommunication.sln を開き、RemoteFileTransferDemo をビルドします。コマンド実行用の [RemoteShell](Shell.md) と独立して設定できます。
 
 ## 既存ディレクトリへの転送
 
@@ -60,19 +60,19 @@ Protocol の代わりに Assembly と Type の両方を指定できます。併�
 
 | Protocol | Assembly | Type |
 |---|---|---|
-| FTP | RemoteFileTransfer.Ftp.dll | Common.Net.Providers.FileTransfer.FtpProvider |
-| SCP | RemoteFileTransfer.Scp.dll | Common.Net.Providers.FileTransfer.ScpProvider |
-| Mock | RemoteFileTransfer.Mock.dll | Common.Net.Providers.Mock.MockFileTransferProvider |
+| FTP | Common.Net.Providers.Ftp.dll | Common.Net.Providers.Ftp.FtpProvider |
+| SCP | Common.Net.Providers.Scp.dll | Common.Net.Providers.Scp.ScpProvider |
+| Mock | Common.Net.Providers.Mock.dll | Common.Net.Providers.Mock.MockFileTransferProvider |
 
 ```xml
-<Transfer Assembly="RemoteFileTransfer.Mock.dll" Type="Common.Net.Providers.Mock.MockFileTransferProvider">
+<Transfer Assembly="Common.Net.Providers.Mock.dll" Type="Common.Net.Providers.Mock.MockFileTransferProvider">
   <MockRoot>mock-root</MockRoot>
 </Transfer>
 ```
 
-既存アプリから RemoteFileTransfer.csproj を参照します。EXE 横に RemoteFileTransfer.dll、RemoteFileTransfer.Abstractions.dll、Common.Net.Transfers.dll、EXE 横の Plugins に必要なプラグインと依存 DLL を配置します。FTP は Common.Net.Ftp.dll、SCP は Common.Net.Scp.dll と SSH.NET 一式も Plugins に配置します。Abstractions と Common.Net.Transfers は EXE 横のみです。デモとテストでは [Plugins.targets](Plugins.targets) がコピーします。SCP の依存バージョンの調整は [App.config](../../samples/RemoteFileTransferDemo/App.config) を参照してください。RemoteShell と併用する場合は同じバージョンの SSH.NET 一式を共用できます。
+既存アプリから Common.Net.Providers.csproj を参照します。EXE 横に Common.Net.Providers.dll、Common.Net.Transfers.dll、EXE 横の Plugins に必要なプラグインと依存 DLL を配置します。FTP は Common.Net.Ftp.dll、SCP は Common.Net.Scp.dll と SSH.NET 一式も Plugins に配置します。Common.Net.Providers と Common.Net.Transfers は EXE 横のみです。デモとテストでは [FileTransferPlugins.targets](FileTransferPlugins.targets) がコピーします。SCP の依存バージョンの調整は [App.config](../../samples/RemoteFileTransferDemo/App.config) を参照してください。RemoteShell と併用する場合は同じバージョンの SSH.NET 一式を共用できます。
 
-独自 DLL は [IFileTransferProvider](../RemoteFileTransfer.Abstractions/Contracts.cs) を実装した引数なしコンストラクター付き public クラスを用意し、接続済みの IFileTransfer を返します。XML の独自要素は Options に入ります。プラグインはアプリ権限で動作しパスワードを受け取るため、信頼できる DLL のみを使い、設定と Plugins の書き込み権限を管理してください。
+独自 DLL は [IFileTransferProvider](../Common.Net.Providers/FileTransferContracts.cs) を実装した引数なしコンストラクター付き public クラスを用意し、接続済みの IFileTransfer を返します。XML の独自要素は Options に入ります。プラグインはアプリ権限で動作しパスワードを受け取るため、信頼できる DLL のみを使い、設定と Plugins の書き込み権限を管理してください。
 
 ## Mock で試す
 

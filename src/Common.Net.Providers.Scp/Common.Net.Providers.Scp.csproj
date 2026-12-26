@@ -1,12 +1,12 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <RootNamespace>Common.Net.Providers.Shell</RootNamespace>
+    <RootNamespace>Common.Net.Providers.Scp</RootNamespace>
     <TargetFramework>net48</TargetFramework>
     <LangVersion>7.3</LangVersion>
     <CopyLocalLockFileAssemblies>true</CopyLocalLockFileAssemblies>
   </PropertyGroup>
   <ItemGroup>
-    <ProjectReference Include="../RemoteShell.Abstractions/RemoteShell.Abstractions.csproj" />
-    <ProjectReference Include="../Common.Net.Telnet/Common.Net.Telnet.csproj" />
+    <ProjectReference Include="../Common.Net.Providers/Common.Net.Providers.csproj" />
+    <ProjectReference Include="../Common.Net.Scp/Common.Net.Scp.csproj" />
   </ItemGroup>
 </Project>

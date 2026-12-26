@@ -4,8 +4,8 @@ C# でリモート機器に接続するためのプラグイン式ライブラ�
 
 | やりたいこと | API | 標準プラグイン | 実行例 |
 |---|---|---|---|
-| Linux シェルでコマンドを順に実行 | [RemoteShell](src/RemoteShell/) | Telnet、SSH、Mock | [コンソールデモ](samples/RemoteShellDemo/) |
-| ファイルを 1 件ずつ送受信 | [RemoteFileTransfer](src/RemoteFileTransfer/) | FTP、SCP、Mock | [put / get](samples/RemoteFileTransferDemo/) |
+| Linux シェルでコマンドを順に実行 | [RemoteShell](src/Common.Net.Providers/Shell.md) | Telnet、SSH、Mock | [コンソールデモ](samples/RemoteShellDemo/) |
+| ファイルを 1 件ずつ送受信 | [RemoteFileTransfer](src/Common.Net.Providers/FileTransfer.md) | FTP、SCP、Mock | [put / get](samples/RemoteFileTransferDemo/) |
 
 ## まず実機なしで試す
 
@@ -86,20 +86,22 @@ using (var scp = await ScpClient.OpenAsync(host, user, password, hostKeySha256))
 
 FTP は既定で接続を再利用します。無効化する場合は `OpenAsync` に `keepAlive: false` を指定します。転送先ディレクトリは事前に作成してください。SSH.NET も直接使う場合は `Common.Net.SshClient` のように完全修飾すると同名の型を区別できます。
 
-旧 Telnet を直接参照していたアプリは参照先を `Common.Net.Telnet.csproj` に切り替え、`using KnowledgeCommunication.Telnet;` を `using Common.Net;` に変更し、再ビルドしてください。Provider を利用するアプリと独自プラグインは `using KnowledgeCommunication;` を `using Common.Net.Providers;` に変更して再ビルドしてください。配布時は [シェル](src/RemoteShell/) と [ファイル転送](src/RemoteFileTransfer/) の依存 DLL も更新してください。
+旧 Telnet を直接参照していたアプリは参照先を `Common.Net.Telnet.csproj` に切り替え、`using KnowledgeCommunication.Telnet;` を `using Common.Net;` に変更し、再ビルドしてください。Provider を利用するアプリと独自プラグインは `using KnowledgeCommunication;` を `using Common.Net.Providers;` に変更して再ビルドしてください。配布時は [シェル](src/Common.Net.Providers/Shell.md) と [ファイル転送](src/Common.Net.Providers/FileTransfer.md) の依存 DLL も更新してください。
 
 ## 設定で通信方式を切り替える
 
-| 名前空間 | 主な型 |
+| プロジェクト名・フォルダー名・名前空間 | 主な型 |
 |---|---|
 | `Common.Net.Providers` | RemoteShell、RemoteFileTransfer、設定、共通インターフェース、基底クラス |
-| `Common.Net.Providers.Shell` | TelnetProvider、SshProvider |
-| `Common.Net.Providers.FileTransfer` | FtpProvider、ScpProvider |
+| `Common.Net.Providers.Ssh` | SshProvider |
+| `Common.Net.Providers.Telnet` | TelnetProvider |
+| `Common.Net.Providers.Ftp` | FtpProvider |
+| `Common.Net.Providers.Scp` | ScpProvider |
 | `Common.Net.Providers.Mock` | MockShellProvider、MockFileTransferProvider |
 
-`Protocol` 指定は変更不要です。`Assembly` と `Type` を直接指定している場合、標準プラグインの DLL 名は従来どおりで、`Type` を新しい完全修飾名に変更します。例は [シェル用 XML](samples/RemoteShellDemo/remote.plugin.xml) と [転送用 XML](samples/RemoteFileTransferDemo/transfer.mock.xml) を参照してください。
+`Protocol` 指定は変更不要です。`Assembly` と `Type` を直接指定している場合、標準プラグインの DLL 名と型名を両方更新してください。例えば FTP では `Assembly="Common.Net.Providers.Ftp.dll" Type="Common.Net.Providers.Ftp.FtpProvider"` を指定します。例は [シェル用 XML](samples/RemoteShellDemo/remote.plugin.xml) と [転送用 XML](samples/RemoteFileTransferDemo/transfer.mock.xml) を参照してください。
 
-既存アプリは必要な機能のプロジェクトを参照します。名前空間は `Common.Net.Providers` です。プラグイン DLL は EXE 横の `Plugins` に配置します。
+アプリはシェルと転送に共通の [Common.Net.Providers](src/Common.Net.Providers/Common.Net.Providers.csproj) を参照します。名前空間は `Common.Net.Providers` です。プラグイン DLL は EXE 横の `Plugins` に配置します。
 
 ```csharp
 using Common.Net.Providers;

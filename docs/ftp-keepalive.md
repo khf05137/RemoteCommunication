@@ -1,6 +1,6 @@
 # FTP 制御接続の再利用を測る
 
-[Windows Server 2022 での測定ログ](https://github.com/khf05137/RemoteCommunication/actions/runs/51892831757) では、KeepAlive を true にすると 100 件のアップロードを 1 回のログインで処理できました。ただし、検証時の旧版の Dispose は制御接続を明示的に切断しません。次の OpenAsync でも同じ接続が使われました。現在の[配布用プラグイン](../src/RemoteFileTransfer/) は接続グループを分離し、既定で true を使用します。以下の検証は [旧版の固定コード](../tests/FtpBaseline/FtpProvider.cs) を使って当時の挙動を再現します。
+[Windows Server 2022 での測定ログ](https://github.com/khf05137/RemoteCommunication/actions/runs/51892831757) では、KeepAlive を true にすると 100 件のアップロードを 1 回のログインで処理できました。ただし、検証時の旧版の Dispose は制御接続を明示的に切断しません。次の OpenAsync でも同じ接続が使われました。現在の[配布用プラグイン](../src/Common.Net.Providers/FileTransfer.md) は接続グループを分離し、既定で true を使用します。以下の検証は [旧版の固定コード](../tests/FtpBaseline/FtpProvider.cs) を使って当時の挙動を再現します。
 
 ## 条件
 

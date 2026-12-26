@@ -6,6 +6,6 @@
     <CopyLocalLockFileAssemblies>true</CopyLocalLockFileAssemblies>
   </PropertyGroup>
   <ItemGroup>
-    <ProjectReference Include="../RemoteFileTransfer.Abstractions/RemoteFileTransfer.Abstractions.csproj" />
+    <ProjectReference Include="../Common.Net.Providers/Common.Net.Providers.csproj" />
   </ItemGroup>
 </Project>

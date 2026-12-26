@@ -1,12 +1,12 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <RootNamespace>Common.Net.Providers.Shell</RootNamespace>
+    <RootNamespace>Common.Net.Providers.Ftp</RootNamespace>
     <TargetFramework>net48</TargetFramework>
     <LangVersion>7.3</LangVersion>
     <CopyLocalLockFileAssemblies>true</CopyLocalLockFileAssemblies>
   </PropertyGroup>
   <ItemGroup>
-    <ProjectReference Include="../RemoteShell.Abstractions/RemoteShell.Abstractions.csproj" />
-    <ProjectReference Include="../Common.Net.Ssh/Common.Net.Ssh.csproj" />
+    <ProjectReference Include="../Common.Net.Providers/Common.Net.Providers.csproj" />
+    <ProjectReference Include="../Common.Net.Ftp/Common.Net.Ftp.csproj" />
   </ItemGroup>
 </Project>

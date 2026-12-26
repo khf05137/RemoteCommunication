@@ -18,7 +18,7 @@ namespace ClientTests
             {
                 Assert.AreEqual("Common.Net", type.Namespace);
                 foreach (var dependency in type.Assembly.GetReferencedAssemblies())
-                    Assert.IsFalse(dependency.Name.StartsWith("Remote", StringComparison.Ordinal), dependency.Name);
+                    Assert.IsFalse(dependency.Name.StartsWith("Common.Net.Providers", StringComparison.Ordinal), dependency.Name);
             }
         }
 

@@ -2,7 +2,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using Common.Net;
 
-namespace Common.Net.Providers.FileTransfer
+namespace Common.Net.Providers.Ftp
 {
     public sealed class FtpProvider : IFileTransferProvider
     {
