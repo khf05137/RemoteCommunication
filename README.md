@@ -4,17 +4,17 @@ C# でリモート機器に接続するためのプラグイン式ライブラ�
 
 | やりたいこと | API | 標準プラグイン | 実行例 |
 |---|---|---|---|
-| Linux シェルでコマンドを順に実行 | [RemoteShell](src/Common.Net.Providers/Shell.md) | Telnet、SSH、Mock | [コンソールデモ](samples/RemoteShellDemo/) |
-| ファイルを 1 件ずつ送受信 | [RemoteFileTransfer](src/Common.Net.Providers/FileTransfer.md) | FTP、SCP、Mock | [put / get](samples/RemoteFileTransferDemo/) |
+| Linux シェルでコマンドを順に実行 | [RemoteShell](src/Common.Net/Common.Net.Providers/Shell.md) | Telnet、SSH、Mock | [コンソールデモ](samples/RemoteShellDemo/) |
+| ファイルを 1 件ずつ送受信 | [RemoteFileTransfer](src/Common.Net/Common.Net.Providers/FileTransfer.md) | FTP、SCP、Mock | [put / get](samples/RemoteFileTransferDemo/) |
 
 ## 必要な DLL を選ぶ
 
 | 機能 | アセンブリ | 配置先 |
 |---|---|---|
-| Telnet、FTP、Mock、共通 API | [Common.Net.dll](src/Common.Net.csproj) | EXE と同じ場所 |
+| Telnet、FTP、Mock、共通 API | [Common.Net.dll](src/Common.Net/Common.Net.csproj) | EXE と同じ場所 |
 | SSH、SCP | [Common.Net.SshNet.dll](src/Common.Net.SshNet/Common.Net.SshNet.csproj) と SSH.NET の依存 DLL | EXE 横の `Plugins` |
 
-本体には外部パッケージの参照がありません。Telnet、FTP、Mock だけを使う場合は `dotnet build src/Common.Net.csproj -c Release` でビルドし、`src/bin/Release/net48/Common.Net.dll` を配布します。
+本体には外部パッケージの参照がありません。Telnet、FTP、Mock だけを使う場合は `dotnet build src/Common.Net/Common.Net.csproj -c Release` でビルドし、`src/Common.Net/bin/Release/net48/Common.Net.dll` を配布します。
 
 Provider 経由で SSH・SCP を追加するときもアプリの参照は本体だけです。以下はリポジトリ直下からアプリの出力先にプラグインを追加する例です。
 
@@ -65,13 +65,13 @@ Copy-Item "$demo\transfer.mock.xml" "$work\config.xml"
 
 ## クライアントを直接使う
 
-Telnet・FTP は [Common.Net.csproj](src/Common.Net.csproj) を参照します。SshClient・ScpClient を直接呼ぶ場合は [Common.Net.SshNet.csproj](src/Common.Net.SshNet/Common.Net.SshNet.csproj) も参照し、アプリの通常のビルド出力を配布します。どちらも `using Common.Net;` で利用でき、XML は不要です。
+Telnet・FTP は [Common.Net.csproj](src/Common.Net/Common.Net.csproj) を参照します。SshClient・ScpClient を直接呼ぶ場合は [Common.Net.SshNet.csproj](src/Common.Net.SshNet/Common.Net.SshNet.csproj) も参照し、アプリの通常のビルド出力を配布します。どちらも `using Common.Net;` で利用でき、XML は不要です。
 
 | クラス | ソースフォルダー | 実装 |
 |---|---|---|
-| TelnetClient、TelnetPromptSession | [Common.Net.Telnet](src/Common.Net.Telnet/) | .NET Framework のみ |
+| TelnetClient、TelnetPromptSession | [Common.Net.Telnet](src/Common.Net/Common.Net.Telnet/) | .NET Framework のみ |
 | SshClient | [Common.Net.Ssh](src/Common.Net.SshNet/Common.Net.Ssh/) | SSH.NET |
-| FtpClient | [Common.Net.Ftp](src/Common.Net.Ftp/) | FtpWebRequest |
+| FtpClient | [Common.Net.Ftp](src/Common.Net/Common.Net.Ftp/) | FtpWebRequest |
 | ScpClient | [Common.Net.Scp](src/Common.Net.SshNet/Common.Net.Scp/) | SSH.NET |
 
 以下の各ブロックは独立した例です。接続情報は呼び出し側で用意します。SSH と SCP の `hostKeySha256` には信頼できる経路で確認したサーバーのホスト鍵指紋を渡してください。Telnet と FTP は隔離した検証環境向けです。
@@ -113,7 +113,7 @@ FTP は既定で接続を再利用します。無効化する場合は `OpenAsyn
 
 ## 設定で通信方式を切り替える
 
-アプリからは [Common.Net.csproj](src/Common.Net.csproj) を参照します。プロジェクトを分けても名前空間は共通です。
+アプリからは [Common.Net.csproj](src/Common.Net/Common.Net.csproj) を参照します。プロジェクトを分けても名前空間は共通です。
 
 | 名前空間 | 主な型 |
 |---|---|
@@ -130,7 +130,7 @@ FTP は既定で接続を再利用します。無効化する場合は `OpenAsyn
 </Transfer>
 ```
 
-`Assembly` と `Type` で指定する場合は、SSH・SCP のみ旧版の `Assembly="Common.Net.dll"` を `Assembly="Common.Net.SshNet.dll"` に変更します。型名は同じです。[シェルの設定一覧](src/Common.Net.Providers/Shell.md) と [転送の設定一覧](src/Common.Net.Providers/FileTransfer.md) も参照してください。
+`Assembly` と `Type` で指定する場合は、SSH・SCP のみ旧版の `Assembly="Common.Net.dll"` を `Assembly="Common.Net.SshNet.dll"` に変更します。型名は同じです。[シェルの設定一覧](src/Common.Net/Common.Net.Providers/Shell.md) と [転送の設定一覧](src/Common.Net/Common.Net.Providers/FileTransfer.md) も参照してください。
 
 
 ```csharp

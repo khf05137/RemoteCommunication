@@ -1,6 +1,6 @@
 # Telnet / SSH 共通コマンド実行
 
-Visual Studio 2022 でルートの RemoteCommunication.sln を開き、NuGet を復元して [RemoteShellDemo](../../samples/RemoteShellDemo/) をスタートアップに指定します。.NET Framework 4.8 / C# 7.3 が対象です。既存アプリからは Common.Net.csproj を参照してください。
+Visual Studio 2022 でルートの RemoteCommunication.sln を開き、NuGet を復元して [RemoteShellDemo](../../../samples/RemoteShellDemo/) をスタートアップに指定します。.NET Framework 4.8 / C# 7.3 が対象です。既存アプリからは Common.Net.csproj を参照してください。
 
 ## 接続プラグインを選ぶ
 
@@ -26,7 +26,7 @@ Visual Studio 2022 でルートの RemoteCommunication.sln を開き、NuGet を
 
 Port を指定すると SshPort / TelnetPort より優先します。認証情報の扱いは下記の実機設定を参照してください。
 
-[デモ用設定](../../samples/RemoteShellDemo/remote.plugin.xml) は次の XML です。DataSource は設定 XML からの相対パスで、[応答ファイル](../../samples/RemoteShellDemo/remote.mock.xml) の Reply 要素を読みます。設定に直接 Reply を書く場合は DataSource を省略します。
+[デモ用設定](../../../samples/RemoteShellDemo/remote.plugin.xml) は次の XML です。DataSource は設定 XML からの相対パスで、[応答ファイル](../../../samples/RemoteShellDemo/remote.mock.xml) の Reply 要素を読みます。設定に直接 Reply を書く場合は DataSource を省略します。
 
 ```xml
 <Remote Assembly="Common.Net.dll" Type="Common.Net.Providers.MockShellProvider">
@@ -43,7 +43,7 @@ $dir = '.\\samples\\RemoteShellDemo\\bin\\Release\\net48'
 
 ## ビルドと配布
 
-アプリは [Common.Net.csproj](../Common.Net.csproj) を参照し、EXE 横に Common.Net.dll を配置します。SSH を使う場合は [プラグインの配布手順](../../README.md#必要な-dll-を選ぶ) に沿って Plugins に Common.Net.SshNet.dll と SSH.NET の依存 DLL を追加します。バインドリダイレクトは [App.config](../../samples/RemoteShellDemo/App.config) を参照してください。
+アプリは [Common.Net.csproj](../Common.Net.csproj) を参照し、EXE 横に Common.Net.dll を配置します。SSH を使う場合は [プラグインの配布手順](../../../README.md#必要な-dll-を選ぶ) に沿って Plugins に Common.Net.SshNet.dll と SSH.NET の依存 DLL を追加します。バインドリダイレクトは [App.config](../../../samples/RemoteShellDemo/App.config) を参照してください。
 
 Mock も同じ DLL に含まれます。実運用で Mock を禁止する場合は、アプリ側で許可する Protocol または Assembly と Type の組み合わせを制限してください。
 
@@ -61,7 +61,7 @@ Mock も同じ DLL に含まれます。実運用で Mock を禁止する場合�
 
 ### アプリを起動して試す場合
 
-[remote.mock.xml](../../samples/RemoteShellDemo/remote.mock.xml) をデモの第1引数に指定します。Release ビルド後、リポジトリ直下から次のように起動できます。
+[remote.mock.xml](../../../samples/RemoteShellDemo/remote.mock.xml) をデモの第1引数に指定します。Release ビルド後、リポジトリ直下から次のように起動できます。
 
 ```powershell
 $dir = '.\samples\RemoteShellDemo\bin\Release\net48'
@@ -95,7 +95,7 @@ using (RemoteShell.UseMock((settings, token) => mock.Object))
 
 UseMock は現在の非同期実行コンテキストに適用され、await をまたいでも有効です。using 終了時に以前の設定へ戻ります。別プロセスや実行コンテキストが伝播しない処理には XML を使ってください。OpenAsync ごとにファクトリが呼ばれ、取得したシェルは呼び出し側が破棄します。複数回接続するときは毎回新しいモックを返してください。アプリ自身が OpenAsync より前に行う入力チェックは通常どおり実行されます。
 
-[接続時の例外、並列実行、XML を含むテスト](../../tests/RemoteShell.Tests/RemoteShellOpenTests.cs)
+[接続時の例外、並列実行、XML を含むテスト](../../../tests/RemoteShell.Tests/RemoteShellOpenTests.cs)
 
 ## 実機への接続設定
 
@@ -129,13 +129,13 @@ using (var shell = await RemoteShell.OpenAsync(settings, password, token))
 - Output はコマンド終了後の行配列です。端末上の標準出力と標準エラーを含みます。RawLog は受信したテキストで、エコーや末尾のプロンプトも含みます。機密情報の記録に注意してください。エコーしない端末では StripEcho を false にしてください。
 - 対象は UTF-8、PS1 を変更できる対話型 Linux シェル、パスワード認証です。単一行で完結する信頼済みのコマンドを渡します。固定プロンプト __READY__> の再出現を完了とみなすため、終了コードや成功は判定しません。プロンプト変更、同じ文字列の出力、制御シーケンス、バックグラウンド出力、追加入力を伴う操作には向きません。応答上限は 4,194,304 文字です。
 - 実行中のタイムアウト、キャンセル、切断後は接続を破棄し再接続します。リモート処理の停止は保証されないので、更新系コマンドの再実行前は状態を確認してください。
-- [Telnet プラグイン](../Common.Net.Providers.Telnet/) が [Common.Net.Telnet](../Common.Net.Telnet/) を参照します。[SSH プラグイン](../Common.Net.SshNet/Common.Net.Providers.Ssh/) は [Common.Net.Ssh](../Common.Net.SshNet/Common.Net.Ssh/) の SshClient を利用します。
+- [Telnet プラグイン](../Common.Net.Providers.Telnet/) が [Common.Net.Telnet](../Common.Net.Telnet/) を参照します。[SSH プラグイン](../../Common.Net.SshNet/Common.Net.Providers.Ssh/) は [Common.Net.Ssh](../../Common.Net.SshNet/Common.Net.Ssh/) の SshClient を利用します。
 
 [Telnet 実装の解説](https://khf05137.github.io/tech-notes/articles/telnet-client/) / [SSH.NET](https://www.nuget.org/packages/SSH.NET/2026.0.1) / [ShellStream](https://sshnet.github.io/SSH.NET/api/Renci.SshNet.ShellStream.html)
 
 ## MSTest と Moq で接続を差し替える
 
-アプリの起動側で接続し、処理には IRemoteShell を渡します。デモでは [Program.cs](../../samples/RemoteShellDemo/Program.cs) が接続と破棄を担当し、[DirectoryListing](../../samples/RemoteShellDemo/DirectoryListing.cs) がコマンドを実行します。単体テストは後者を直接呼ぶので、XML、パスワード、サーバーは不要です。Moq はテストプロジェクトだけで使用します。
+アプリの起動側で接続し、処理には IRemoteShell を渡します。デモでは [Program.cs](../../../samples/RemoteShellDemo/Program.cs) が接続と破棄を担当し、[DirectoryListing](../../../samples/RemoteShellDemo/DirectoryListing.cs) がコマンドを実行します。単体テストは後者を直接呼ぶので、XML、パスワード、サーバーは不要です。Moq はテストプロジェクトだけで使用します。
 
 扱う処理が pwd のみなら、次のように応答を指定できます。
 
@@ -151,7 +151,7 @@ Assert.AreEqual("/tmp", result.Output[0]);
 
 Moq の Setup と Verify では省略可能な引数も明記します。RawLog が必要なら CommandResult の第2引数に受信テキストを渡してください。
 
-[テスト一式](../../tests/RemoteShell.Tests/DirectoryListingTests.cs) は Visual Studio のテスト エクスプローラー、または Windows でリポジトリ直下から次のコマンドで実行できます。
+[テスト一式](../../../tests/RemoteShell.Tests/DirectoryListingTests.cs) は Visual Studio のテスト エクスプローラー、または Windows でリポジトリ直下から次のコマンドで実行できます。
 
 ```powershell
 dotnet test tests/RemoteShell.Tests/RemoteShell.Tests.csproj

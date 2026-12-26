@@ -1,11 +1,11 @@
 # プラグインの差し替えと機能追加
 
-アプリと独自プラグインは [Common.Net.csproj](../src/Common.Net.csproj) を参照します。共通インターフェースの名前空間は `Common.Net.Providers` です。
+アプリと独自プラグインは [Common.Net.csproj](../src/Common.Net/Common.Net.csproj) を参照します。共通インターフェースの名前空間は `Common.Net.Providers` です。
 
 | 用途 | 共通型 | 接続を生成する型 | 接続後の操作 |
 |---|---|---|---|
-| コマンド実行 | [Common.Net.Providers](../src/Common.Net.Providers/ShellContracts.cs) | IRemoteShellProvider | IRemoteShell.ExecuteAsync |
-| ファイル転送 | [Common.Net.Providers](../src/Common.Net.Providers/FileTransferContracts.cs) | IFileTransferProvider | IFileTransfer.UploadAsync / DownloadAsync |
+| コマンド実行 | [Common.Net.Providers](../src/Common.Net/Common.Net.Providers/ShellContracts.cs) | IRemoteShellProvider | IRemoteShell.ExecuteAsync |
+| ファイル転送 | [Common.Net.Providers](../src/Common.Net/Common.Net.Providers/FileTransferContracts.cs) | IFileTransferProvider | IFileTransfer.UploadAsync / DownloadAsync |
 
 ## 独自のシェル実装を追加する例
 
@@ -53,7 +53,7 @@ namespace Example.Device
 
 アプリから `await shell.ExecuteAsync("status")` を呼ぶと Output の先頭が `ready` になります。標準デモのコマンドは cd、pwd、ls なので、例の動作確認には status を呼ぶアプリを使います。
 
-実機用にする場合は OpenAsync で接続し、Session が接続を保持します。初期化途中の失敗はプロバイダー、接続成功後の破棄は呼び出し側が担当します。独自の XML 要素は settings.Options で受け取れます。ファイル転送を置き換える場合は [MockFileTransferProvider](../src/Common.Net.Providers.Mock/MockFileTransferProvider.cs) が小さな実装例です。
+実機用にする場合は OpenAsync で接続し、Session が接続を保持します。初期化途中の失敗はプロバイダー、接続成功後の破棄は呼び出し側が担当します。独自の XML 要素は settings.Options で受け取れます。ファイル転送を置き換える場合は [MockFileTransferProvider](../src/Common.Net/Common.Net.Providers.Mock/MockFileTransferProvider.cs) が小さな実装例です。
 
 ## 外部コンポーネントを使わない構成
 
@@ -66,6 +66,6 @@ namespace Example.Device
 既存の操作で表現できる通信方式ならプロバイダーを追加します。ストリームやデータグラムの送受信など、操作や接続の寿命が異なる場合は機能単位で契約を分けます。
 
 - Common.Net.Providers に機能別の契約とエントリーポイントを追加します。
-- 外部 DLL の読み込みには [共通ローダー](../src/Common.Net.Providers/PluginLoader.cs) を利用します。
+- 外部 DLL の読み込みには [共通ローダー](../src/Common.Net/Common.Net.Providers/PluginLoader.cs) を利用します。
 - samples に起動例と秘密情報を含まない設定、tests に外部機器なしで実行できるテストを追加します。
 - ソリューションに登録し、README の機能一覧と外部コンポーネント一覧を更新します。

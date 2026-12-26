@@ -2,7 +2,7 @@ Microsoft Visual Studio Solution File, Format Version 12.00
 # Visual Studio Version 17
 VisualStudioVersion = 17.0.31903.59
 MinimumVisualStudioVersion = 10.0.40219.1
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Common.Net", "src\Common.Net.csproj", "{3239A681-E58D-4D29-B4B8-A2FAF6143B36}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Common.Net", "src\Common.Net\Common.Net.csproj", "{3239A681-E58D-4D29-B4B8-A2FAF6143B36}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Common.Net.SshNet", "src\Common.Net.SshNet\Common.Net.SshNet.csproj", "{CA75F2BE-A728-4F2A-8443-36E398C91A10}"
 EndProject

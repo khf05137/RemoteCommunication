@@ -8,7 +8,7 @@
     <GenerateBindingRedirectsOutputType>true</GenerateBindingRedirectsOutputType>
   </PropertyGroup>
   <ItemGroup>
-    <ProjectReference Include="../../src/Common.Net.csproj" />
+    <ProjectReference Include="../../src/Common.Net/Common.Net.csproj" />
     <Compile Include="../FtpKeepAliveProbe/LoopbackServer.cs" Link="LoopbackServer.cs" />
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.1" />
     <PackageReference Include="MSTest.TestAdapter" Version="3.9.3" />

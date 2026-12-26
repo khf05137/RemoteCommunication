@@ -7,7 +7,7 @@
   <ItemGroup>
     <Compile Include="../FtpKeepAliveProbe/LoopbackServer.cs" Link="LoopbackServer.cs" />
     <Compile Include="../FtpBaseline/FtpProvider.cs" Link="Baseline.cs" />
-    <ProjectReference Include="../../src/Common.Net.csproj" />
+    <ProjectReference Include="../../src/Common.Net/Common.Net.csproj" />
     <PackageReference Include="FluentFTP" Version="55.1.0" />
   </ItemGroup>
 </Project>

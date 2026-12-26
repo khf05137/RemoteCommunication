@@ -24,7 +24,7 @@ using (var transfer = await RemoteFileTransfer.OpenAsync(settings, password))
 
 ## XML の設定
 
-[FTP](../../samples/RemoteFileTransferDemo/transfer.ftp.xml) と [SCP](../../samples/RemoteFileTransferDemo/transfer.scp.xml) の設定をまとめると、同じホスト・ユーザーなら Protocol の変更だけで切り替えられます。Port を指定すると個別の FtpPort、ScpPort より優先します。
+[FTP](../../../samples/RemoteFileTransferDemo/transfer.ftp.xml) と [SCP](../../../samples/RemoteFileTransferDemo/transfer.scp.xml) の設定をまとめると、同じホスト・ユーザーなら Protocol の変更だけで切り替えられます。Port を指定すると個別の FtpPort、ScpPort より優先します。
 
 ```xml
 <Transfer Protocol="SCP">
@@ -48,9 +48,9 @@ using (var transfer = await RemoteFileTransfer.OpenAsync(settings, password))
 - OpenAsync ごとに接続グループを分離します。同じ IFileTransfer で順次転送しても、データ接続は毎回作成します。利用後は using で破棄してください。
 - アイドル切断後、送信ストリーム取得時に .NET Framework の EndGetRequestStream で確認した NullReferenceException が発生した場合だけ 1 回再試行します。判定は例外のスタック情報に依存します。タイムアウトは再試行と共有します。書き込み開始後や 550 拒否時に再送はしません。取得前に STOR がサーバーへ届く場合もあるため、厳密な一度限りの実行は保証できません。
 - すべての転送を await してから Dispose してください。接続再利用時に直前の要求が成功していれば、最後に KeepAlive=false の PWD を送って QUIT を試みます。同期処理で、終了用のキャンセル期限は TimeoutMs と 2000 ms の短い方です。通信失敗時は再ログインを避けるため終了用 PWD を省略します。異常終了時の即時切断は保証されません。
-- [配布用 DLL の接続テスト](../../tests/RemoteFileTransfer.Tests/FtpSessionTests.cs) は Windows の .NET Framework 4.8 用です。
+- [配布用 DLL の接続テスト](../../../tests/RemoteFileTransfer.Tests/FtpSessionTests.cs) は Windows の .NET Framework 4.8 用です。
 
-[FTP の KeepAlive 比較結果と再実行手順](../../docs/ftp-keepalive.md) / [標準 FTP 改良版と FluentFTP の比較](../../docs/ftp-comparison.md)
+[FTP の KeepAlive 比較結果と再実行手順](../../../docs/ftp-keepalive.md) / [標準 FTP 改良版と FluentFTP の比較](../../../docs/ftp-comparison.md)
 
 ## プラグイン指定と配布
 
@@ -70,13 +70,13 @@ Protocol の代わりに Assembly と Type の両方を指定できます。併�
 </Transfer>
 ```
 
-アプリは [Common.Net.csproj](../Common.Net.csproj) を参照し、EXE 横に Common.Net.dll を配置します。SCP を使う場合は [プラグインの配布手順](../../README.md#必要な-dll-を選ぶ) に沿って Plugins に Common.Net.SshNet.dll と SSH.NET の依存 DLL を追加します。バインドリダイレクトは [App.config](../../samples/RemoteFileTransferDemo/App.config) を参照してください。
+アプリは [Common.Net.csproj](../Common.Net.csproj) を参照し、EXE 横に Common.Net.dll を配置します。SCP を使う場合は [プラグインの配布手順](../../../README.md#必要な-dll-を選ぶ) に沿って Plugins に Common.Net.SshNet.dll と SSH.NET の依存 DLL を追加します。バインドリダイレクトは [App.config](../../../samples/RemoteFileTransferDemo/App.config) を参照してください。
 
 独自 DLL は [IFileTransferProvider](../Common.Net.Providers/FileTransferContracts.cs) を実装した引数なしコンストラクター付き public クラスを用意し、接続済みの IFileTransfer を返します。XML の独自要素は Options に入ります。プラグインはアプリ権限で動作しパスワードを受け取るため、信頼できる DLL のみを使い、設定と Plugins の書き込み権限を管理してください。
 
 ## Mock で試す
 
-[デモ](../../samples/RemoteFileTransferDemo/) の MockRoot は XML からの相対パス、または絶対パスです。専用の既存フォルダーを使ってください。Mock はその配下でファイルを実際に読み書きし、先頭の / は MockRoot を意味します。次の例ではテスト用フォルダーを PowerShell で事前に用意します。
+[デモ](../../../samples/RemoteFileTransferDemo/) の MockRoot は XML からの相対パス、または絶対パスです。専用の既存フォルダーを使ってください。Mock はその配下でファイルを実際に読み書きし、先頭の / は MockRoot を意味します。次の例ではテスト用フォルダーを PowerShell で事前に用意します。
 
 ```powershell
 $dir = '.\samples\RemoteFileTransferDemo\bin\Release\net48'
@@ -98,4 +98,4 @@ using (RemoteFileTransfer.UseMock((s, token) => mock.Object))
 mock.Verify(x => x.UploadAsync("input.bin", "/data/input.bin", CancellationToken.None), Times.Once());
 ```
 
-[テストコード](../../tests/RemoteFileTransfer.Tests/TransferTests.cs) は Visual Studio のテスト エクスプローラー、または Windows でリポジトリ直下から `dotnet test tests/RemoteFileTransfer.Tests/RemoteFileTransfer.Tests.csproj` で実行できます。
+[テストコード](../../../tests/RemoteFileTransfer.Tests/TransferTests.cs) は Visual Studio のテスト エクスプローラー、または Windows でリポジトリ直下から `dotnet test tests/RemoteFileTransfer.Tests/RemoteFileTransfer.Tests.csproj` で実行できます。
