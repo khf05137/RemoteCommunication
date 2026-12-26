@@ -41,6 +41,8 @@ using (var transfer = await RemoteFileTransfer.OpenAsync(settings, password))
 - SCP は [SSH.NET の Renci.SshNet.ScpClient](https://sshnet.github.io/SSH.NET/api/Renci.SshNet.ScpClient.html) を使います。接続先で SCP プロトコルが必要です。SFTP 専用のサーバーは対象外です。HostKeySha256 は管理者など信頼できる経路で確認したサーバーのホスト鍵指紋に置換します。不一致時は接続を拒否します。
 - パスワードは OpenAsync の引数です。デモは環境変数 REMOTE_PASSWORD から取得します。Mock では不要です。
 
+[FTP の KeepAlive 比較結果と再実行手順](../../docs/ftp-keepalive.md)
+
 ## プラグイン指定と配布
 
 旧版から更新する場合は、空の出力先にビルドし、配布先の Plugins に旧 FTP 用の FluentFTP.dll が残っていないことを確認してください。
