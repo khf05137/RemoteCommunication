@@ -10,7 +10,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using KnowledgeCommunication;
 
-class Program
+partial class Program
 {
     static async Task Main(string[] args)
     {
@@ -48,6 +48,8 @@ class Program
                 server.Report(label, "reopened");
                 if (server.Uploads != 101) throw new IOException("Missing final upload.");
             }
+            if (bool.Parse(args[0]))
+                await ProbeLifetimeAsync(file, payload);
         }
         finally { File.Delete(file); }
     }
@@ -57,6 +59,23 @@ class Program
         readonly TcpListener listener = new TcpListener(IPAddress.Loopback, 0);
         readonly ConcurrentDictionary<int, TcpClient> clients = new ConcurrentDictionary<int, TcpClient>();
         readonly byte[] expected;
+        public readonly ConcurrentQueue<string> Events = new ConcurrentQueue<string>();
+
+        public async Task ExpireAsync(bool sendStatus)
+        {
+            await Task.Delay(500);
+            var peer = clients.Single();
+            if (sendStatus)
+            {
+                var bytes = Encoding.ASCII.GetBytes("421 Idle timeout\r\n");
+                await peer.Value.GetStream().WriteAsync(bytes, 0, bytes.Length);
+            }
+            peer.Value.Client.Shutdown(SocketShutdown.Send);
+            await Task.Delay(250);
+            peer.Value.Close();
+            await Task.Delay(100);
+        }
+
         volatile bool stopping;
         int connections, logins, dataConnections, uploads, quits, lastId;
         public int Port => ((IPEndPoint)listener.LocalEndpoint).Port;
@@ -101,18 +120,21 @@ class Program
                 using (var writer = new StreamWriter(stream, new UTF8Encoding(false)) { NewLine = "\r\n", AutoFlush = true })
                 {
                     writer.WriteLine("220 Loopback");
-                    string line;
+                    string line, user = "";
                     while ((line = await reader.ReadLineAsync()) != null)
                     {
                         switch (line.Split(' ')[0])
                         {
-                            case "USER": writer.WriteLine("331 Password"); break;
+                            case "USER": user = line.Substring(5); writer.WriteLine("331 Password"); break;
                             case "PASS":
+                                // Only record labels for the two fixed synthetic fixture values.
+                                var version = line == "PASS example" ? "v1" : "v2";
+                                Events.Enqueue($"login#{id}:{user}/{version}");
                                 Interlocked.Increment(ref logins);
                                 writer.WriteLine("230 Welcome");
                                 break;
                             case "OPTS": writer.WriteLine("200 UTF8"); break;
-                            case "PWD": writer.WriteLine("257 \"/home/demo\""); break;
+                            case "PWD": Events.Enqueue($"pwd#{id}"); writer.WriteLine("257 \"/home/demo\""); break;
                             case "TYPE": writer.WriteLine("200 Binary"); break;
                             case "CWD": writer.WriteLine("250 OK"); break;
                             case "PASV":
@@ -131,11 +153,13 @@ class Program
                                         throw new IOException("Payload mismatch.");
                                 }
                                 passive.Stop();
+                                Events.Enqueue($"store#{id}");
                                 lastId = id;
                                 Interlocked.Increment(ref uploads);
                                 writer.WriteLine("226 Complete");
                                 break;
                             case "QUIT":
+                                Events.Enqueue($"quit#{id}");
                                 Interlocked.Increment(ref quits);
                                 writer.WriteLine("221 Bye");
                                 return;
@@ -150,6 +174,7 @@ class Program
                 passive.Stop();
                 client.Close();
                 clients.TryRemove(id, out _);
+                Events.Enqueue($"closed#{id}");
             }
         }
 
