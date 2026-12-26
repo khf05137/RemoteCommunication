@@ -1,0 +1,19 @@
+name: FTP provider comparison
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'tests/FtpComparison/**'
+      - 'tests/FtpKeepAliveProbe/LoopbackServer.cs'
+      - '.github/workflows/ftp-comparison.yml'
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: windows-2022
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: dotnet run --project tests/FtpComparison/FtpComparison.csproj -c Release
