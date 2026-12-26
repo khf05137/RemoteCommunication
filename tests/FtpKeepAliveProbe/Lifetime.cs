@@ -37,6 +37,9 @@ partial class Program
                     catch (WebException e) { result = e.Status.ToString(); }
                     catch (IOException) { result = "IOException"; }
                     catch (TimeoutException) { result = "Timeout"; }
+                    // Record the framework failure on a stale stream without masking unrelated errors.
+                    catch (NullReferenceException e) when (e.StackTrace?.Contains("FtpWebRequest.EndGetRequestStream") == true)
+                    { result = "NullReferenceException@EndGetRequestStream"; }
                     if (result == "ok" && server.Uploads != before + 1)
                         throw new InvalidDataException("Unexpected upload count.");
                     Trace(server, $"{label}-{j}-{result}");
