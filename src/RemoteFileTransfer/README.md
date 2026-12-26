@@ -70,7 +70,7 @@ Protocol の代わりに Assembly と Type の両方を指定できます。併�
 </Transfer>
 ```
 
-既存アプリから RemoteFileTransfer.csproj を参照します。EXE 横に RemoteFileTransfer.dll と RemoteFileTransfer.Abstractions.dll、EXE 横の Plugins に必要なプラグインと依存 DLL を配置します。共通の Abstractions DLL は EXE 横のみです。デモとテストでは [Plugins.targets](Plugins.targets) がコピーします。SCP の依存バージョンの調整は [App.config](../../samples/RemoteFileTransferDemo/App.config) を参照してください。RemoteShell と併用する場合は同じバージョンの SSH.NET 一式を共用できます。
+既存アプリから RemoteFileTransfer.csproj を参照します。EXE 横に RemoteFileTransfer.dll、RemoteFileTransfer.Abstractions.dll、Common.Net.Transfers.dll、EXE 横の Plugins に必要なプラグインと依存 DLL を配置します。FTP は Common.Net.Ftp.dll、SCP は Common.Net.Scp.dll と SSH.NET 一式も Plugins に配置します。Abstractions と Common.Net.Transfers は EXE 横のみです。デモとテストでは [Plugins.targets](Plugins.targets) がコピーします。SCP の依存バージョンの調整は [App.config](../../samples/RemoteFileTransferDemo/App.config) を参照してください。RemoteShell と併用する場合は同じバージョンの SSH.NET 一式を共用できます。
 
 独自 DLL は [IFileTransferProvider](../RemoteFileTransfer.Abstractions/Contracts.cs) を実装した引数なしコンストラクター付き public クラスを用意し、接続済みの IFileTransfer を返します。XML の独自要素は Options に入ります。プラグインはアプリ権限で動作しパスワードを受け取るため、信頼できる DLL のみを使い、設定と Plugins の書き込み権限を管理してください。
 

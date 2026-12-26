@@ -12,7 +12,7 @@
     </MSBuild>
     <ItemGroup>
       <TransferPluginFiles Include="%(TransferPluginPaths.RootDir)%(TransferPluginPaths.Directory)*.dll"
-                        Exclude="%(TransferPluginPaths.RootDir)%(TransferPluginPaths.Directory)RemoteFileTransfer.Abstractions.dll" />
+                        Exclude="%(TransferPluginPaths.RootDir)%(TransferPluginPaths.Directory)RemoteFileTransfer.Abstractions.dll;%(TransferPluginPaths.RootDir)%(TransferPluginPaths.Directory)Common.Net.Transfers.dll" />
     </ItemGroup>
     <Copy SourceFiles="@(TransferPluginFiles)" DestinationFolder="$(TargetDir)Plugins" SkipUnchangedFiles="true" />
   </Target>

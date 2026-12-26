@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using System.Text;
 
-namespace KnowledgeCommunication.Telnet
+namespace Common.Net
 {
     // Keep both parser and character decoder state across TCP reads.
     internal sealed class TelnetProtocol

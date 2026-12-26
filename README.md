@@ -40,7 +40,55 @@ Copy-Item "$demo\transfer.mock.xml" "$work\config.xml"
 (Get-FileHash "$work\config.xml").Hash -eq (Get-FileHash "$work\copy.xml").Hash
 ```
 
-## アプリから使う
+## クライアントを直接使う
+
+通信方式が決まっている場合は、必要なプロジェクトだけを参照して `using Common.Net;` で利用できます。XML、Plugins フォルダー、RemoteShell / RemoteFileTransfer は不要です。
+
+| クラス | 参照するプロジェクト | 依存関係 |
+|---|---|---|
+| TelnetClient、TelnetPromptSession | [Telnet](src/Telnet/) | .NET Framework のみ |
+| SshClient | [Common.Net.Ssh](src/Common.Net.Ssh/) | SSH.NET |
+| FtpClient | [Common.Net.Ftp](src/Common.Net.Ftp/) | Common.Net.Transfers |
+| ScpClient | [Common.Net.Scp](src/Common.Net.Scp/) | Common.Net.Transfers、SSH.NET |
+
+以下の各ブロックは独立した例です。接続情報は呼び出し側で用意します。SSH と SCP の `hostKeySha256` には信頼できる経路で確認したサーバーのホスト鍵指紋を渡してください。Telnet と FTP は隔離した検証環境向けです。
+
+```csharp
+using Common.Net;
+
+// async メソッド内
+using (var telnet = new TelnetClient())
+{
+    await telnet.ConnectAsync(host, 23);
+    if (!await telnet.LoginAsync(user, password)) throw new System.UnauthorizedAccessException();
+    var shell = await TelnetPromptSession.OpenAsync(telnet);
+    var result = await shell.ExecuteAsync("pwd");
+    foreach (var line in result.Output) System.Console.WriteLine(line);
+}
+
+using (var ssh = await SshClient.OpenAsync(host, user, password, hostKeySha256))
+{
+    var result = await ssh.ExecuteAsync("pwd");
+    foreach (var line in result.Output) System.Console.WriteLine(line);
+}
+
+using (var ftp = await FtpClient.OpenAsync(host, user, password))
+{
+    await ftp.UploadAsync("sample.bin", "/tmp/sample.bin");
+    await ftp.DownloadAsync("/tmp/sample.bin", "copy.bin");
+}
+
+using (var scp = await ScpClient.OpenAsync(host, user, password, hostKeySha256))
+{
+    await scp.UploadAsync("sample.bin", "/tmp/sample.bin");
+}
+```
+
+FTP は既定で接続を再利用します。無効化する場合は `OpenAsync` に `keepAlive: false` を指定します。転送先ディレクトリは事前に作成してください。SSH.NET も直接使う場合は `Common.Net.SshClient` のように完全修飾すると同名の型を区別できます。
+
+旧 Telnet を直接参照していたアプリは `using KnowledgeCommunication.Telnet;` を `using Common.Net;` に変更し、再ビルドしてください。Provider の DLL 名と完全修飾型名は維持しています。既存 XML はそのまま使えます。配布時は [シェル](src/RemoteShell/) と [ファイル転送](src/RemoteFileTransfer/) の依存 DLL も更新してください。
+
+## 設定で通信方式を切り替える
 
 既存アプリは必要な機能のプロジェクトを参照します。名前空間は `KnowledgeCommunication` です。プラグイン DLL は EXE 横の `Plugins` に配置します。
 

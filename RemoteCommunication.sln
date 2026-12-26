@@ -32,12 +32,42 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "RemoteFileTransferDemo", "s
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "RemoteFileTransfer.Tests", "tests\RemoteFileTransfer.Tests\RemoteFileTransfer.Tests.csproj", "{26DD93A0-BECE-48F0-BE2D-D433B5E796FB}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Common.Net.Transfers", "src\Common.Net.Transfers\Common.Net.Transfers.csproj", "{7EF39F36-5764-47F9-A755-56B7DD5D9053}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Common.Net.Ssh", "src\Common.Net.Ssh\Common.Net.Ssh.csproj", "{5CA79A80-35A9-4D34-8E43-D901A7456915}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Common.Net.Scp", "src\Common.Net.Scp\Common.Net.Scp.csproj", "{2DF78652-3A6E-4082-8AD4-D4BD85EC3AE8}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Common.Net.Ftp", "src\Common.Net.Ftp\Common.Net.Ftp.csproj", "{B2AD54AA-1B78-4C88-A5C6-15A23CE3AC8B}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Common.Net.Tests", "tests\Common.Net.Tests\Common.Net.Tests.csproj", "{4239C9E7-9DF3-44C2-B7AF-2DCDADC7CDA6}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
 		Release|Any CPU = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{4239C9E7-9DF3-44C2-B7AF-2DCDADC7CDA6}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{4239C9E7-9DF3-44C2-B7AF-2DCDADC7CDA6}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{4239C9E7-9DF3-44C2-B7AF-2DCDADC7CDA6}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{4239C9E7-9DF3-44C2-B7AF-2DCDADC7CDA6}.Release|Any CPU.Build.0 = Release|Any CPU
+		{B2AD54AA-1B78-4C88-A5C6-15A23CE3AC8B}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{B2AD54AA-1B78-4C88-A5C6-15A23CE3AC8B}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{B2AD54AA-1B78-4C88-A5C6-15A23CE3AC8B}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{B2AD54AA-1B78-4C88-A5C6-15A23CE3AC8B}.Release|Any CPU.Build.0 = Release|Any CPU
+		{2DF78652-3A6E-4082-8AD4-D4BD85EC3AE8}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{2DF78652-3A6E-4082-8AD4-D4BD85EC3AE8}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{2DF78652-3A6E-4082-8AD4-D4BD85EC3AE8}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{2DF78652-3A6E-4082-8AD4-D4BD85EC3AE8}.Release|Any CPU.Build.0 = Release|Any CPU
+		{5CA79A80-35A9-4D34-8E43-D901A7456915}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{5CA79A80-35A9-4D34-8E43-D901A7456915}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{5CA79A80-35A9-4D34-8E43-D901A7456915}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{5CA79A80-35A9-4D34-8E43-D901A7456915}.Release|Any CPU.Build.0 = Release|Any CPU
+		{7EF39F36-5764-47F9-A755-56B7DD5D9053}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{7EF39F36-5764-47F9-A755-56B7DD5D9053}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{7EF39F36-5764-47F9-A755-56B7DD5D9053}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{7EF39F36-5764-47F9-A755-56B7DD5D9053}.Release|Any CPU.Build.0 = Release|Any CPU
 		{61FB7497-70D9-4995-91D1-B4E6F1C345F2}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
 		{61FB7497-70D9-4995-91D1-B4E6F1C345F2}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{61FB7497-70D9-4995-91D1-B4E6F1C345F2}.Release|Any CPU.ActiveCfg = Release|Any CPU
@@ -100,4 +130,3 @@ Global
 		{26DD93A0-BECE-48F0-BE2D-D433B5E796FB}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 EndGlobal
-

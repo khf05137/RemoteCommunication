@@ -8,7 +8,7 @@ function Build-ProbeProject([string]$project) {
 try {
     # Isolate both builds and the plugin directory from production artifacts.
     foreach ($dir in @('src/RemoteFileTransfer', 'src/RemoteFileTransfer.Abstractions',
-            'src/RemoteFileTransfer.Ftp', 'src/Shared', 'tests/FtpKeepAliveProbe')) {
+            'src/RemoteFileTransfer.Ftp', 'src/Common.Net.Transfers', 'src/Common.Net.Ftp', 'src/Shared', 'tests/FtpKeepAliveProbe')) {
         New-Item -ItemType Directory -Path "$temp/$dir" -Force | Out-Null
         Get-ChildItem "$root/$dir" -File | Where-Object { $_.Extension -in '.cs','.csproj' } |
             Copy-Item -Destination "$temp/$dir"

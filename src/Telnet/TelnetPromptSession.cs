@@ -4,7 +4,7 @@ using System.IO;
 using System.Threading;
 using System.Threading.Tasks;
 
-namespace KnowledgeCommunication.Telnet
+namespace Common.Net
 {
     // One interactive shell. The caller owns and disposes the underlying client.
     public sealed class TelnetPromptSession

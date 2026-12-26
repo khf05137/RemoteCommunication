@@ -6,5 +6,6 @@
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="../RemoteFileTransfer.Abstractions/RemoteFileTransfer.Abstractions.csproj" />
+    <ProjectReference Include="../Common.Net.Ftp/Common.Net.Ftp.csproj" />
   </ItemGroup>
 </Project>

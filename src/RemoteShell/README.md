@@ -46,7 +46,7 @@ $dir = '.\\samples\\RemoteShellDemo\\bin\\Release\\net48'
 デモとテストは [Plugins.targets](Plugins.targets) で全プラグインをビルドし、各出力先の Plugins にコピーします。独自のアプリでは次の配置にします。
 
 1. EXE と同じ場所に RemoteShell.dll と RemoteShell.Abstractions.dll を配置します。DLL 参照の場合は両方を参照します。
-2. EXE 横の Plugins フォルダーに必要なプロバイダーのビルド出力から DLL をコピーします。RemoteShell.Abstractions.dll は EXE 横のものを共用します。Telnet は Telnet.dll、SSH は Renci.SshNet.dll とその依存 DLL も必要です。SSH の .NET Framework 向けバインドリダイレクトは [App.config](../../samples/RemoteShellDemo/App.config) を参照してください。
+2. EXE 横の Plugins フォルダーに必要なプロバイダーのビルド出力から DLL をコピーします。RemoteShell.Abstractions.dll は EXE 横のものを共用します。Telnet は Telnet.dll、SSH は Common.Net.Ssh.dll、Renci.SshNet.dll とその依存 DLL も必要です。SSH の .NET Framework 向けバインドリダイレクトは [App.config](../../samples/RemoteShellDemo/App.config) を参照してください。
 3. 製品で模擬応答を禁止する場合は配布物から RemoteShell.Mock.dll と模擬設定を除きます。古い DLL が残らないよう空の配布先で確認してください。
 
 プラグインはアプリの権限で動作し、接続パスワードも受け取ります。設定と Plugins は管理者など信頼できる人だけが変更できるようにします。Assembly にパスは指定できません。DLL の欠落、型不一致、接続失敗時には例外を返し、別の通信方式には切り替えません。
@@ -131,7 +131,7 @@ using (var shell = await RemoteShell.OpenAsync(settings, password, token))
 - Output はコマンド終了後の行配列です。端末上の標準出力と標準エラーを含みます。RawLog は受信したテキストで、エコーや末尾のプロンプトも含みます。機密情報の記録に注意してください。エコーしない端末では StripEcho を false にしてください。
 - 対象は UTF-8、PS1 を変更できる対話型 Linux シェル、パスワード認証です。単一行で完結する信頼済みのコマンドを渡します。固定プロンプト __READY__> の再出現を完了とみなすため、終了コードや成功は判定しません。プロンプト変更、同じ文字列の出力、制御シーケンス、バックグラウンド出力、追加入力を伴う操作には向きません。応答上限は 4,194,304 文字です。
 - 実行中のタイムアウト、キャンセル、切断後は接続を破棄し再接続します。リモート処理の停止は保証されないので、更新系コマンドの再実行前は状態を確認してください。
-- [Telnet プラグイン](../RemoteShell.Telnet/) が [既存の Telnet ライブラリ](../Telnet/) を参照します。[SSH プラグイン](../RemoteShell.Ssh/) は同じ固定プロンプト方式を独立して実装します。
+- [Telnet プラグイン](../RemoteShell.Telnet/) が [既存の Telnet ライブラリ](../Telnet/) を参照します。[SSH プラグイン](../RemoteShell.Ssh/) は [Common.Net.Ssh](../Common.Net.Ssh/) の SshClient を利用します。
 
 [Telnet 実装の解説](https://khf05137.github.io/tech-notes/articles/telnet-client/) / [SSH.NET](https://www.nuget.org/packages/SSH.NET/2026.0.1) / [ShellStream](https://sshnet.github.io/SSH.NET/api/Renci.SshNet.ShellStream.html)
 

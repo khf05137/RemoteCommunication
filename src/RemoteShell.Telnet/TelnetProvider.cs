@@ -2,7 +2,7 @@ using System;
 using System.Threading;
 using System.Threading.Tasks;
 using KnowledgeCommunication;
-using KnowledgeCommunication.Telnet;
+using Common.Net;
 
 namespace RemoteShell.Telnet
 {

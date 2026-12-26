@@ -6,6 +6,6 @@
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="../RemoteShell.Abstractions/RemoteShell.Abstractions.csproj" />
-    <PackageReference Include="SSH.NET" Version="2026.0.1" />
+    <ProjectReference Include="../Common.Net.Ssh/Common.Net.Ssh.csproj" />
   </ItemGroup>
 </Project>

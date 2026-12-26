@@ -2,6 +2,6 @@
   <PropertyGroup>
     <TargetFramework>net48</TargetFramework>
     <LangVersion>7.3</LangVersion>
-    <RootNamespace>KnowledgeCommunication.Telnet</RootNamespace>
+    <RootNamespace>Common.Net</RootNamespace>
   </PropertyGroup>
 </Project>

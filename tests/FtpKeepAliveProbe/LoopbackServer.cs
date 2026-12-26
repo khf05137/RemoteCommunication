@@ -8,7 +8,6 @@ using System.Net.Sockets;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
-using KnowledgeCommunication;
 
 partial class Program
 {
@@ -40,7 +39,7 @@ partial class Program
         public int Logins => logins;
         public int Commands;
         public int Downloads;
-        public bool RejectWrite;
+        public bool RejectWrite { get; set; }
         public int Port => ((IPEndPoint)listener.LocalEndpoint).Port;
         public int Uploads => Volatile.Read(ref uploads);
 

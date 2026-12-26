@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net48</TargetFramework>
+    <LangVersion>7.3</LangVersion>
+    <IsTestProject>true</IsTestProject>
+    <IsPackable>false</IsPackable>
+    <AutoGenerateBindingRedirects>true</AutoGenerateBindingRedirects>
+    <GenerateBindingRedirectsOutputType>true</GenerateBindingRedirectsOutputType>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../src/Telnet/Telnet.csproj" />
+    <ProjectReference Include="../../src/Common.Net.Ssh/Common.Net.Ssh.csproj" />
+    <ProjectReference Include="../../src/Common.Net.Ftp/Common.Net.Ftp.csproj" />
+    <ProjectReference Include="../../src/Common.Net.Scp/Common.Net.Scp.csproj" />
+    <Compile Include="../FtpKeepAliveProbe/LoopbackServer.cs" Link="LoopbackServer.cs" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.1" />
+    <PackageReference Include="MSTest.TestAdapter" Version="3.9.3" />
+    <PackageReference Include="MSTest.TestFramework" Version="3.9.3" />
+  </ItemGroup>
+</Project>
