@@ -3,13 +3,17 @@ using System.Text;
 
 namespace Common.Net
 {
-    /// <summary>TCP の受信境界をまたいで制御シーケンスの解析状態と文字デコーダーの状態を保持します。</summary>
+    /// <summary>
+    /// TCP の受信境界をまたいで制御シーケンスの解析状態と文字デコーダーの状態を保持します。
+    /// </summary>
     internal sealed class TelnetProtocol
     {
         const byte Iac = 255, Do = 253, Dont = 254, Will = 251, Wont = 252;
         const byte Echo = 1, SuppressGoAhead = 3, TerminalType = 24;
 
-        /// <summary>次のバイトを本文、制御コマンド、オプション、サブネゴシエーションのいずれとして読むかを表します。</summary>
+        /// <summary>
+        /// 次のバイトを本文、制御コマンド、オプション、サブネゴシエーションのいずれとして読むかを表します。
+        /// </summary>
         enum State { Text, Command, Option, Sub, SubCommand }
         State state;
         byte verb, subOption, subValue;
@@ -21,14 +25,24 @@ namespace Common.Net
         bool pendingLocal = true, pendingRemote = true;
         internal bool Binary => local[0]; // 送信側で BINARY オプションが有効かどうか
 
-        /// <summary>使用する文字コードと受信バッファーのサイズに合わせてデコーダーと文字領域を初期化します。</summary>
+        /// <summary>
+        /// 使用する文字コードと受信バッファーのサイズに合わせてデコーダーと文字領域を初期化します。
+        /// </summary>
+        /// <param name="encoding">送受信に使用する文字コード。</param>
+        /// <param name="size">1 回に受信する最大バイト数。</param>
         internal TelnetProtocol(Encoding encoding, int size)
         {
             decoder = encoding.GetDecoder();
             chars = new char[encoding.GetMaxCharCount(size)];
         }
 
-        /// <summary>受信バッファーから制御情報を取り除いて本文をデコードし、必要な交渉応答を reply に追加します。</summary>
+        /// <summary>
+        /// 受信バッファーから制御情報を取り除いて本文をデコードし、必要な交渉応答を reply に追加します。
+        /// </summary>
+        /// <param name="buffer">受信バイト列。制御情報を除いた本文を先頭に詰めるため、内容が書き換わります。</param>
+        /// <param name="count">バッファーの先頭から解析するバイト数。</param>
+        /// <param name="reply">相手に送信する制御応答を追記するリスト。</param>
+        /// <returns>制御情報を除いてデコードした本文。本文がない場合は空文字列。</returns>
         internal string Decode(byte[] buffer, int count, List<byte> reply)
         {
             int length = 0;
@@ -76,7 +90,11 @@ namespace Common.Net
             return new string(chars, 0, decoder.GetChars(buffer, 0, length, chars, 0, false));
         }
 
-        /// <summary>送受信方向ごとのオプション状態を更新し、重複する交渉への応答を抑制します。</summary>
+        /// <summary>
+        /// 送受信方向ごとのオプション状態を更新し、重複する交渉への応答を抑制します。
+        /// </summary>
+        /// <param name="option">受信した Telnet オプション番号。</param>
+        /// <param name="reply">相手に送信する制御応答を追記するリスト。</param>
         void Negotiate(byte option, List<byte> reply)
         {
             bool peer = verb == Will || verb == Wont;

@@ -4,10 +4,18 @@ using System.Threading.Tasks;
 
 namespace Common.Net.Providers
 {
-    /// <summary>設定に応じて FTP、SCP、モックまたは独自プロバイダーの転送セッションを開く窓口です。</summary>
+    /// <summary>
+    /// 設定に応じて FTP、SCP、モックまたは独自プロバイダーの転送セッションを開く窓口です。
+    /// </summary>
     public static partial class RemoteFileTransfer
     {
-        /// <summary>指定の転送方式でセッションを開きます。使用後は呼び出し側で破棄してください。</summary>
+        /// <summary>
+        /// 指定の転送方式でセッションを開きます。使用後は呼び出し側で破棄してください。
+        /// </summary>
+        /// <param name="settings">転送方式と接続先の設定。</param>
+        /// <param name="password">接続先の認証に使用するパスワード。標準のモックでは null を指定できます。</param>
+        /// <param name="cancellationToken">処理のキャンセルを通知するトークン。</param>
+        /// <returns>ファイルを送受信できる転送セッション。</returns>
         /// <remarks>
         /// UseMock が有効な間はそのファクトリを優先します。それ以外では Protocol または Assembly と Type の組を指定します。SCP には Common.Net.SshNet.dll が必要です。
         /// </remarks>

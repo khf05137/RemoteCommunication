@@ -9,7 +9,9 @@ using System.Threading.Tasks;
 
 namespace Common.Net
 {
-    /// <summary>開始・終了マーカーで区切ったコマンドの出力、終了コード、受信ログを保持します。</summary>
+    /// <summary>
+    /// 開始・終了マーカーで区切ったコマンドの出力、終了コード、受信ログを保持します。
+    /// </summary>
     public sealed class TelnetCommandResult
     {
         public int ExitCode { get; } // シェルが終了マーカーに付加したコマンドの終了コード
@@ -17,7 +19,12 @@ namespace Common.Net
         public string[] Output { get; } // マーカー間から取り出したコマンドの出力行
         public string RawLog { get; } // マーカーやコマンドエコーを含む受信文字列
 
-        /// <summary>マーカー間の文字列を行に分割し、終了コードと元のログを保持します。</summary>
+        /// <summary>
+        /// マーカー間の文字列を行に分割し、終了コードと元のログを保持します。
+        /// </summary>
+        /// <param name="code">シェルが返したコマンドの終了コード。</param>
+        /// <param name="text">開始・終了マーカーを取り除いた出力文字列。</param>
+        /// <param name="raw">シェルから受信した応答全体。</param>
         internal TelnetCommandResult(int code, string text, string raw)
         {
             ExitCode = code;
@@ -32,18 +39,30 @@ namespace Common.Net
         }
     }
 
-    /// <summary>POSIX シェル上で一意のマーカーを使い、信頼できるコマンドの出力と終了コードを取得します。</summary>
+    /// <summary>
+    /// POSIX シェル上で一意のマーカーを使い、信頼できるコマンドの出力と終了コードを取得します。
+    /// </summary>
     public sealed class TelnetCommandExecutor
     {
         readonly TelnetClient client;
 
-        /// <summary>呼び出し側が所有する Telnet クライアントを使ってコマンド実行の準備をします。</summary>
+        /// <summary>
+        /// 呼び出し側が所有する Telnet クライアントを使ってコマンド実行の準備をします。
+        /// </summary>
+        /// <param name="client">呼び出し側が管理するログイン済みの Telnet クライアント。</param>
         public TelnetCommandExecutor(TelnetClient client)
         {
             this.client = client ?? throw new ArgumentNullException(nameof(client));
         }
 
-        /// <summary>ログイン済みのシェルで 1 行を実行し、終了マーカーまでの応答から結果を取り出します。</summary>
+        /// <summary>
+        /// ログイン済みのシェルで 1 行を実行し、終了マーカーまでの応答から結果を取り出します。
+        /// </summary>
+        /// <param name="command">実行する 1 行のコマンド。</param>
+        /// <param name="timeoutMs">コマンドの送信から応答の受信までの制限時間（ミリ秒）。</param>
+        /// <param name="includeStandardError">標準エラー出力も応答に含めるときは true。</param>
+        /// <param name="cancellationToken">処理のキャンセルを通知するトークン。</param>
+        /// <returns>終了コード、出力行、マーカー付きの受信ログを保持する実行結果。</returns>
         /// <remarks>
         /// 入力はシェルの eval で実行されます。信頼できるコマンドだけを渡してください。既定では標準エラー出力を破棄します。
         /// </remarks>
