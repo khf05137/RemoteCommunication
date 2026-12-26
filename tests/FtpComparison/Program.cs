@@ -21,7 +21,7 @@ partial class Program
         File.WriteAllBytes(input, payload);
         try
         {
-            var names = new[] { "baseline", "pooled", "fluent" };
+            var names = new[] { "baseline", "pooled", "fluent", "openWrite" };
             for (int trial = 0; trial <= 3; trial++)
                 for (int k = 0; k < names.Length; k++)
                 {
@@ -56,7 +56,7 @@ partial class Program
             IFileTransferProvider provider;
             if (name == "baseline") provider = new RemoteFileTransfer.Ftp.FtpProvider();
             else if (name == "pooled") provider = new PooledProvider();
-            else provider = new FluentProvider();
+            else provider = new FluentProvider(name == "openWrite");
             string result;
             try { result = await run(provider, server); }
             catch (Exception e)

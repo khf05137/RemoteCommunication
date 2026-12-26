@@ -9,6 +9,9 @@ namespace Comparison
 {
     public sealed class FluentProvider : IFileTransferProvider
     {
+        readonly bool lowLevel;
+        public FluentProvider(bool lowLevel) => this.lowLevel = lowLevel;
+
         public async Task<IFileTransfer> OpenAsync(TransferSettings s, string password, CancellationToken token)
         {
             var port = s.Port ?? s.FtpPort;
@@ -23,7 +26,7 @@ namespace Comparison
                 config.UploadDataType = config.DownloadDataType = FtpDataType.Binary;
                 config.DisconnectWithQuit = true;
                 await client.Connect(token).ConfigureAwait(false);
-                return new Session(client);
+                return new Session(client, lowLevel);
             }
             catch { client.Dispose(); throw; }
         }
@@ -31,10 +34,27 @@ namespace Comparison
         sealed class Session : FileTransferBase
         {
             readonly AsyncFtpClient client;
-            internal Session(AsyncFtpClient client) => this.client = client;
+            readonly bool lowLevel;
+            internal Session(AsyncFtpClient client, bool lowLevel)
+            {
+                this.client = client;
+                this.lowLevel = lowLevel;
+            }
 
             protected override async Task SendAsync(Stream source, string path, CancellationToken token)
             {
+                if (lowLevel)
+                {
+                    using (var output = await client.OpenWrite(path, FtpDataType.Binary, -1L, token)
+                        .ConfigureAwait(false))
+                        await source.CopyToAsync(output, 81920, token).ConfigureAwait(false);
+
+                    // Consume the final control reply before issuing another command.
+                    var reply = await client.GetReply(token).ConfigureAwait(false);
+                    if (reply.Code != "226" && reply.Code != "250")
+                        throw new IOException("FTP completion failed: " + reply.Code);
+                    return;
+                }
                 var status = await client.UploadStream(source, path, FtpRemoteExists.NoCheck, false, null, token)
                     .ConfigureAwait(false);
                 if (status != FtpStatus.Success) throw new IOException("FTP upload failed: " + status);
