@@ -7,6 +7,6 @@
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="../RemoteShell.Abstractions/RemoteShell.Abstractions.csproj" />
-    <ProjectReference Include="../Telnet/Telnet.csproj" />
+    <ProjectReference Include="../Common.Net.Telnet/Common.Net.Telnet.csproj" />
   </ItemGroup>
 </Project>

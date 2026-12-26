@@ -2,7 +2,7 @@ Microsoft Visual Studio Solution File, Format Version 12.00
 # Visual Studio Version 17
 VisualStudioVersion = 17.0.31903.59
 MinimumVisualStudioVersion = 10.0.40219.1
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Telnet", "src\Telnet\Telnet.csproj", "{61FB7497-70D9-4995-91D1-B4E6F1C345F2}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Common.Net.Telnet", "src\Common.Net.Telnet\Common.Net.Telnet.csproj", "{61FB7497-70D9-4995-91D1-B4E6F1C345F2}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "RemoteShell", "src\RemoteShell\RemoteShell.csproj", "{3239A681-E58D-4D29-B4B8-A2FAF6143B36}"
 EndProject

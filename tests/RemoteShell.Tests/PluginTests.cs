@@ -44,7 +44,7 @@ namespace RemoteShellTests
         public void LoaderReferencesNoTransports()
         {
             var names = typeof(RemoteShell).Assembly.GetReferencedAssemblies().Select(a => a.Name).ToArray();
-            foreach (var name in new[] { "Telnet", "Renci.SshNet", "RemoteShell.Telnet",
+            foreach (var name in new[] { "Common.Net.Telnet", "Renci.SshNet", "RemoteShell.Telnet",
                 "RemoteShell.Mock", "RemoteShell.Ssh" })
                 CollectionAssert.DoesNotContain(names, name);
         }

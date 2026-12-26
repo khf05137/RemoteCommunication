@@ -46,7 +46,7 @@ Copy-Item "$demo\transfer.mock.xml" "$work\config.xml"
 
 | クラス | 参照するプロジェクト | 依存関係 |
 |---|---|---|
-| TelnetClient、TelnetPromptSession | [Telnet](src/Telnet/) | .NET Framework のみ |
+| TelnetClient、TelnetPromptSession | [Common.Net.Telnet](src/Common.Net.Telnet/) | .NET Framework のみ |
 | SshClient | [Common.Net.Ssh](src/Common.Net.Ssh/) | SSH.NET |
 | FtpClient | [Common.Net.Ftp](src/Common.Net.Ftp/) | Common.Net.Transfers |
 | ScpClient | [Common.Net.Scp](src/Common.Net.Scp/) | Common.Net.Transfers、SSH.NET |
@@ -86,7 +86,7 @@ using (var scp = await ScpClient.OpenAsync(host, user, password, hostKeySha256))
 
 FTP は既定で接続を再利用します。無効化する場合は `OpenAsync` に `keepAlive: false` を指定します。転送先ディレクトリは事前に作成してください。SSH.NET も直接使う場合は `Common.Net.SshClient` のように完全修飾すると同名の型を区別できます。
 
-旧 Telnet を直接参照していたアプリは `using KnowledgeCommunication.Telnet;` を `using Common.Net;` に変更し、再ビルドしてください。Provider を利用するアプリと独自プラグインは `using KnowledgeCommunication;` を `using Common.Net.Providers;` に変更して再ビルドしてください。配布時は [シェル](src/RemoteShell/) と [ファイル転送](src/RemoteFileTransfer/) の依存 DLL も更新してください。
+旧 Telnet を直接参照していたアプリは参照先を `Common.Net.Telnet.csproj` に切り替え、`using KnowledgeCommunication.Telnet;` を `using Common.Net;` に変更し、再ビルドしてください。Provider を利用するアプリと独自プラグインは `using KnowledgeCommunication;` を `using Common.Net.Providers;` に変更して再ビルドしてください。配布時は [シェル](src/RemoteShell/) と [ファイル転送](src/RemoteFileTransfer/) の依存 DLL も更新してください。
 
 ## 設定で通信方式を切り替える
 

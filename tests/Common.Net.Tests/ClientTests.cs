@@ -12,6 +12,7 @@ namespace ClientTests
         [TestMethod]
         public void ClientsDoNotReferenceProvidersOrContracts()
         {
+            Assert.AreEqual("Common.Net.Telnet", typeof(TelnetClient).Assembly.GetName().Name);
             foreach (var type in new[] { typeof(TelnetClient), typeof(SshClient), typeof(FtpClient),
                 typeof(ScpClient), typeof(FileTransferClient) })
             {
