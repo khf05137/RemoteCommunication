@@ -1,0 +1,20 @@
+name: FTP KeepAlive probe
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'tests/FtpKeepAliveProbe/**'
+      - '.github/workflows/ftp-keepalive.yml'
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: windows-2022
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Measure FTP control connections on loopback
+        shell: pwsh
+        run: ./tests/FtpKeepAliveProbe/Run.ps1
