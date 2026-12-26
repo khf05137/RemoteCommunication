@@ -28,6 +28,7 @@ namespace KnowledgeCommunication
         public string User { get; set; }
         public int? Port { get; set; }
         public int FtpPort { get; set; } = 21;
+        public bool KeepAlive { get; set; } = true;
         public int ScpPort { get; set; } = 22;
         public int TimeoutMs { get; set; } = 30000;
         public string HostKeySha256 { get; set; }

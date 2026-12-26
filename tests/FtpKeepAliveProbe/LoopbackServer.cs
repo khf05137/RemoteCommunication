@@ -12,7 +12,7 @@ using KnowledgeCommunication;
 
 partial class Program
 {
-    sealed class LoopbackServer : IDisposable
+    internal sealed class LoopbackServer : IDisposable
     {
         readonly TcpListener listener = new TcpListener(IPAddress.Loopback, 0);
         readonly ConcurrentDictionary<int, TcpClient> clients = new ConcurrentDictionary<int, TcpClient>();

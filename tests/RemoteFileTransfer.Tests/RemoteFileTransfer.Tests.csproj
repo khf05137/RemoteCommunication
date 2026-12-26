@@ -8,6 +8,7 @@
     <GenerateBindingRedirectsOutputType>true</GenerateBindingRedirectsOutputType>
   </PropertyGroup>
   <ItemGroup>
+    <Compile Include="../FtpKeepAliveProbe/LoopbackServer.cs" Link="LoopbackServer.cs" />
     <ProjectReference Include="../../samples/RemoteFileTransferDemo/RemoteFileTransferDemo.csproj" />
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.1" />
     <PackageReference Include="MSTest.TestAdapter" Version="3.9.3" />

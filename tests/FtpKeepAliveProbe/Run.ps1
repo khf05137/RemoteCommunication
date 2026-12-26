@@ -18,7 +18,7 @@ try {
     $outDir = "$probe/bin/Release/net48"
     Build-ProbeProject "$probe/FtpKeepAliveProbe.csproj"
     New-Item -ItemType Directory -Path "$outDir/Plugins" -Force | Out-Null
-    $source = [IO.File]::ReadAllText("$plugin/FtpProvider.cs")
+    $source = [IO.File]::ReadAllText("$root/tests/FtpBaseline/FtpProvider.cs")
     $pattern = 'request\.KeepAlive = (true|false);'
     if ([regex]::Matches($source, $pattern).Count -ne 1) { throw 'Review the FTP provider before rerunning.' }
     foreach ($value in 'false','true') {

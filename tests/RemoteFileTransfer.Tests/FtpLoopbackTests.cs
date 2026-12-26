@@ -23,6 +23,7 @@ namespace TransferTests
                 var settings = new TransferSettings
                 {
                     Protocol = "FTP", Host = "127.0.0.1", User = "demo",
+                    KeepAlive = false, // Legacy mode accepts PWD, STOR and RETR on separate connections.
                     Port = ((IPEndPoint)listener.LocalEndpoint).Port, TimeoutMs = 5000
                 };
                 var bytes = new byte[] { 0, 13, 10, 255, 127, 128 };

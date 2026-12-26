@@ -1,10 +1,10 @@
 # FTP 制御接続の再利用を測る
 
-[Windows Server 2022 での測定ログ](https://github.com/khf05137/RemoteCommunication/actions/runs/51892831757) では、KeepAlive を true にすると 100 件のアップロードを 1 回のログインで処理できました。ただし、現行の Dispose は制御接続を明示的に切断しません。次の OpenAsync でも同じ接続が使われました。配布用の FTP プラグインは引き続き false です。
+[Windows Server 2022 での測定ログ](https://github.com/khf05137/RemoteCommunication/actions/runs/51892831757) では、KeepAlive を true にすると 100 件のアップロードを 1 回のログインで処理できました。ただし、検証時の旧版の Dispose は制御接続を明示的に切断しません。次の OpenAsync でも同じ接続が使われました。現在の[配布用プラグイン](../src/RemoteFileTransfer/) は接続グループを分離し、既定で true を使用します。以下の検証は [旧版の固定コード](../tests/FtpBaseline/FtpProvider.cs) を使って当時の挙動を再現します。
 
 ## 条件
 
-- .NET Framework 4.8 向け Release ビルド。実際の FtpProvider.cs を一時フォルダーにコピーし、KeepAlive の代入値だけを変更。条件ごとに別プロセスで 3 回計測。
+- .NET Framework 4.8 向け Release ビルド。検証当時の FtpProvider.cs を一時フォルダーにコピーし、KeepAlive の代入値だけを変更。条件ごとに別プロセスで 3 回計測。
 - ループバックの簡易 FTP サーバーを試行ごとに新しいポートで起動。OpenAsync の PWD から 1 KiB × 100 件の逐次アップロード終了までを計測。PASV、バイナリ転送。サーバーはメモリ上で全件の受信内容を照合。
 - Dispose の 1 秒後に接続数を記録し、同一ホスト・ポート・ユーザー・パスワードで再度 OpenAsync して 1 件追加。再オープン後の転送と待ち時間は計測時間に含めていません。
 
@@ -79,4 +79,4 @@ KeepAlive を true にしたプラグインで 1 件転送後、500 ms 待って
 | A に KeepAlive=false で PWD | #1 に QUIT、#1 のみ切断 |
 | B → A で再確認 | B は #2 のまま、A は新規の #3 |
 
-最後の PWD は追加のネットワーク操作です。接続が既に切れている場合や同一グループに複数の接続がある場合の一括切断は保証しません。Dispose への組み込みや本体の既定値変更は行っていません。連続転送への適用を検討する場合は、セッションごとにグループを分け、最終転送が事前に分かる場合はその要求だけ KeepAlive=false にする案もあります。
+最後の PWD は追加のネットワーク操作です。接続が既に切れている場合や同一グループに複数の接続がある場合の一括切断は保証しません。
