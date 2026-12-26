@@ -7,7 +7,7 @@ using System.Text.RegularExpressions;
 using System.Threading;
 using System.Threading.Tasks;
 
-namespace KnowledgeCommunication.Telnet
+namespace Common.Net
 {
     public sealed class TelnetCommandResult
     {
