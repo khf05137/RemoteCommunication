@@ -1,0 +1,2 @@
+# RemoteCommunication
+プラグイン方式のリモート通信ライブラリ
