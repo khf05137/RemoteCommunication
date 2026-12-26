@@ -9,7 +9,7 @@ using System.Threading.Tasks;
 
 namespace Common.Net
 {
-    // One instance owns one interactive POSIX shell session.
+    /// <summary>1 本の TCP 接続で Telnet のオプション交渉、ログイン、文字列の送受信を行います。</summary>
     public sealed class TelnetClient : IDisposable
     {
         readonly TcpClient tcp = new TcpClient();
@@ -24,9 +24,13 @@ namespace Common.Net
         volatile bool closed;
         bool ready;
 
+        /// <summary>ログ出力が有効な受信処理で、デコードした文字列を受信単位で通知します。</summary>
         public event Action<string> LogReceived;
+
+        /// <summary>行の送信後にコマンドを通知します。ログイン時のユーザー名とパスワードは通知しません。</summary>
         public event Action<string> CommandSent;
 
+        /// <summary>文字コードと 1 応答の最大文字数を指定します。文字コードの既定値は UTF-8 です。</summary>
         public TelnetClient(Encoding encoding = null, int maxResponseChars = 4194304)
         {
             if (maxResponseChars <= 0) throw new ArgumentOutOfRangeException(nameof(maxResponseChars));
@@ -35,6 +39,7 @@ namespace Common.Net
             maxChars = maxResponseChars;
         }
 
+        /// <summary>TCP 接続を開き、双方向のバイナリ伝送を要求して Telnet の交渉を開始します。</summary>
         public async Task ConnectAsync(string host, int port, int timeoutMs = 10000,
             CancellationToken cancellationToken = default(CancellationToken))
         {
@@ -48,6 +53,8 @@ namespace Common.Net
             }, timeoutMs, cancellationToken).ConfigureAwait(false);
         }
 
+        /// <summary>ユーザー名とパスワードを順に送信し、指定したプロンプトを受信すると true を返します。</summary>
+        /// <remarks>認証失敗の応答を検出した場合は接続を閉じて false を返します。タイムアウト時は例外になります。</remarks>
         public Task<bool> LoginAsync(string username, string password, string prompt = "$",
             int timeoutMs = 15000, CancellationToken cancellationToken = default(CancellationToken))
         {
@@ -71,20 +78,23 @@ namespace Common.Net
             }, timeoutMs, cancellationToken);
         }
 
+        /// <summary>大文字と小文字を区別せずに認証用プロンプトを待ち、受信内容はログに通知しません。</summary>
         Task<string> ReadPrompt(string pattern)
         {
             var regex = new Regex(pattern, RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
             return Receive(regex.IsMatch, false);
         }
 
+        /// <summary>ログインが完了していなければコマンドの実行を拒否します。</summary>
         internal void RequireLogin()
         {
             if (!ready) throw new InvalidOperationException("Login first.");
         }
 
+        /// <summary>送信したコマンドを CommandSent の購読者に通知します。</summary>
         internal void NotifySent(string line) => CommandSent?.Invoke(line);
 
-        // Send only the supplied line and the Telnet line ending.
+        /// <summary>指定した 1 行に Telnet の行末を付けて送信します。応答は待ちません。</summary>
         public Task WriteLineAsync(string line, int timeoutMs = 5000,
             CancellationToken cancellationToken = default(CancellationToken))
         {
@@ -98,13 +108,14 @@ namespace Common.Net
             }, timeoutMs, cancellationToken, writeGate);
         }
 
-        // One decoded chunk, not necessarily a complete line.
+        /// <summary>次に文字として読み取れた受信データを返します。行の途中で分割されることがあります。</summary>
         public Task<string> ReadAsync(int timeoutMs = 30000,
             CancellationToken cancellationToken = default(CancellationToken))
         {
             return Run(() => Receive(_ => true, true), timeoutMs, cancellationToken);
         }
 
+        /// <summary>1 行送信し、受信文字列が終端の正規表現に一致するまでの応答を返します。</summary>
         public Task<string> SendLineAndReadUntilAsync(string line, Regex terminator,
             int timeoutMs = 5000, CancellationToken cancellationToken = default(CancellationToken))
         {
@@ -119,12 +130,14 @@ namespace Common.Net
             }, timeoutMs, cancellationToken);
         }
 
+        /// <summary>null または改行文字や NUL 文字を含む文字列を拒否し、送信内容を 1 行に制限します。</summary>
         internal static void CheckLine(string value)
         {
             if (value == null || value.IndexOfAny(new[] { '\r', '\n', '\0' }) >= 0)
                 throw new ArgumentException("Expected a single line.");
         }
 
+        /// <summary>バイナリモードに応じて行末を選択し、データ中の IAC バイトを二重化して送信します。</summary>
         internal Task SendLine(string line)
         {
             var bytes = new List<byte>();
@@ -136,7 +149,7 @@ namespace Common.Net
             return WriteBytes(bytes.ToArray());
         }
 
-        // Negotiation replies and user data must not interleave on the wire.
+        /// <summary>交渉への応答とユーザーデータが混在しないよう、書き込みを直列化します。</summary>
         async Task WriteBytes(byte[] bytes)
         {
             await wire.WaitAsync().ConfigureAwait(false);
@@ -144,6 +157,10 @@ namespace Common.Net
             finally { wire.Release(); }
         }
 
+        /// <summary>Telnet 制御情報を処理し、完了条件を満たすまで文字列を蓄積します。</summary>
+        /// <remarks>
+        /// overlap が非負の場合、完了判定には前回までの末尾の指定文字数と今回の受信分だけを渡します。戻り値は応答全体です。
+        /// </remarks>
         internal async Task<string> Receive(Func<string, bool> complete, bool log, int overlap = -1)
         {
             if (stream == null) throw new InvalidOperationException("Connect first.");
@@ -167,7 +184,7 @@ namespace Common.Net
             }
         }
 
-        // Framework NetworkStream does not reliably interrupt pending reads on cancellation.
+        /// <summary>排他制御を取得してから処理時間を計測し、実行中のキャンセルやタイムアウトでは接続を閉じます。</summary>
         internal async Task<T> Run<T>(Func<Task<T>> operation, int timeoutMs, CancellationToken token,
             SemaphoreSlim operationGate = null)
         {
@@ -183,6 +200,7 @@ namespace Common.Net
                     try
                     {
                         T result;
+                        // .NET Framework では読み取り待ちを確実に中断するため、キャンセル時に接続を閉じる。
                         using (limit.Token.Register(Dispose))
                             result = await operation().ConfigureAwait(false);
                         limit.Token.ThrowIfCancellationRequested();
@@ -200,6 +218,7 @@ namespace Common.Net
             finally { mutex.Release(); }
         }
 
+        /// <summary>TCP 接続を閉じ、待機中の送受信を終了させます。</summary>
         public void Dispose()
         {
             closed = true;

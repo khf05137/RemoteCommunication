@@ -5,8 +5,10 @@ using System.Threading.Tasks;
 
 namespace Common.Net
 {
+    /// <summary>ファイル名の検査、転送の直列化、ダウンロード完了時のファイル置換を共通化します。</summary>
     public abstract class FileTransferClient : IDisposable
     {
+        /// <summary>ホスト名とユーザー名が空でないこと、パスワードが null でないこと、ポート範囲と制限時間を検査します。</summary>
         protected static void ValidateConnection(string host, string user, string password, int port, int timeoutMs)
         {
             if (string.IsNullOrWhiteSpace(host) || string.IsNullOrWhiteSpace(user))
@@ -19,16 +21,27 @@ namespace Common.Net
         readonly SemaphoreSlim gate = new SemaphoreSlim(1, 1);
         int closed;
 
+        /// <summary>入力ストリームを読み取り、通信方式に応じてリモートファイルに送信します。</summary>
         protected abstract Task SendAsync(Stream source, string remotePath, CancellationToken token);
+
+        /// <summary>リモートファイルを受信し、呼び出し側が用意したストリームへ書き込みます。</summary>
         protected abstract Task ReceiveAsync(string remotePath, Stream destination, CancellationToken token);
+
+        /// <summary>通信方式固有の接続資源を解放します。</summary>
         protected abstract void Close();
 
+        /// <summary>
+        /// ローカルファイルを指定したリモートファイルへ送信します。転送先のディレクトリは事前に作成してください。
+        /// </summary>
         public Task UploadAsync(string localPath, string remotePath, CancellationToken token = default)
             => ExecuteAsync(localPath, remotePath, true, token);
 
+        /// <summary>リモートファイルを受信し、転送が完了してからローカルの保存先に反映します。</summary>
+        /// <remarks>保存先の親ディレクトリは事前に作成してください。受信中に失敗した場合、既存ファイルは置き換えません。</remarks>
         public Task DownloadAsync(string remotePath, string localPath, CancellationToken token = default)
             => ExecuteAsync(localPath, remotePath, false, token);
 
+        /// <summary>パスを検査し、同一クライアントの先行転送が完了してからファイルを開いて転送します。</summary>
         async Task ExecuteAsync(string local, string remote, bool upload, CancellationToken token)
         {
             if (string.IsNullOrWhiteSpace(remote) || remote.EndsWith("/", StringComparison.Ordinal) ||
@@ -52,7 +65,7 @@ namespace Common.Net
             finally { gate.Release(); }
         }
 
-        // Commit only complete downloads. Never create missing parent directories.
+        /// <summary>保存先と同じディレクトリの一時ファイルに書き込み、完了後に置換または移動します。</summary>
         protected static async Task WriteFileAsync(string path, Func<Stream, CancellationToken, Task> write,
             CancellationToken token)
         {
@@ -68,6 +81,7 @@ namespace Common.Net
             finally { File.Delete(temp); }
         }
 
+        /// <summary>初回の呼び出しで接続を解放し、以降の転送を禁止します。</summary>
         public void Dispose()
         {
             if (Interlocked.Exchange(ref closed, 1) == 0) Close();

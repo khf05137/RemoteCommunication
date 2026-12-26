@@ -8,11 +8,13 @@ using Renci.SshNet;
 
 namespace Common.Net
 {
+    /// <summary>対話型 SSH シェルから受け取った応答と、そこから抽出した出力行を保持します。</summary>
     public sealed class SshCommandResult
     {
-        public string[] Output { get; }
-        public string RawLog { get; }
+        public string[] Output { get; } // 固定プロンプトと、設定に応じてコマンドエコーを除いた出力行
+        public string RawLog { get; } // 末尾の固定プロンプトを含む受信文字列
 
+        /// <summary>整形済みの出力行と元の受信文字列を対にして保持します。</summary>
         internal SshCommandResult(string[] output, string rawLog)
         {
             Output = output;
@@ -20,7 +22,9 @@ namespace Common.Net
         }
     }
 
-    // One interactive POSIX shell per connection.
+    /// <summary>
+    /// SSH 接続ごとに対話型の POSIX シェルを開き、コマンド間で作業ディレクトリなどの状態を維持します。
+    /// </summary>
     public sealed class SshClient : IDisposable
     {
         readonly Renci.SshNet.SshClient client;
@@ -30,8 +34,13 @@ namespace Common.Net
         ShellStream stream;
         int closed;
 
+        /// <summary>SSH.NET クライアントを受け取り、シェルと接続の寿命を管理します。</summary>
         SshClient(Renci.SshNet.SshClient client) => this.client = client;
 
+        /// <summary>
+        /// ホスト鍵の SHA-256 指紋を照合して接続し、応答の終端を判定するための固定プロンプトを設定します。
+        /// </summary>
+        /// <remarks>シェルの初期化に失敗した場合も接続を破棄します。</remarks>
         public static async Task<SshClient> OpenAsync(string host, string user, string password,
             string hostKeySha256, int port = 22, CancellationToken token = default)
         {
@@ -55,6 +64,10 @@ namespace Common.Net
             catch { shell.Dispose(); throw; }
         }
 
+        /// <summary>1 行のコマンドを順番に実行し、固定プロンプトまでの応答を返します。</summary>
+        /// <remarks>
+        /// stripEcho が有効な場合、先頭行がコマンドと一致するときだけ出力から除外します。実行中のタイムアウトやキャンセルで接続は閉じます。
+        /// </remarks>
         public async Task<SshCommandResult> ExecuteAsync(string command, int timeoutMs = 10000,
             bool stripEcho = true, CancellationToken token = default)
         {
@@ -83,6 +96,7 @@ namespace Common.Net
             finally { gate.Release(); }
         }
 
+        /// <summary>1 行送信し、UTF-8 の文字境界を保ちながら固定プロンプトが末尾に現れるまで読み取ります。</summary>
         async Task<string> Exchange(string line, int ms, CancellationToken token)
         {
             using (var limit = CancellationTokenSource.CreateLinkedTokenSource(token))
@@ -122,6 +136,7 @@ namespace Common.Net
             }
         }
 
+        /// <summary>シェルストリームを閉じ、SSH 接続を解放します。</summary>
         public void Dispose()
         {
             if (Interlocked.Exchange(ref closed, 1) != 0) return;

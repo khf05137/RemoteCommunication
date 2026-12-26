@@ -4,8 +4,10 @@ using System.Threading.Tasks;
 
 namespace Common.Net.Providers
 {
+    /// <summary>シェルの接続設定の検査、セッション生成と初期化失敗時の後始末を共通化します。</summary>
     public abstract class ShellProviderBase : IRemoteShellProvider
     {
+        /// <summary>エコーの除去設定を反映して接続し、初期化に失敗した場合はセッションを破棄します。</summary>
         public async Task<IRemoteShell> OpenAsync(RemoteSettings settings, string password,
             CancellationToken cancellationToken)
         {
@@ -22,17 +24,29 @@ namespace Common.Net.Providers
             catch { session.Dispose(); throw; }
         }
 
+        /// <summary>通信方式に対応する未接続のセッションを生成します。</summary>
         protected abstract Session CreateSession();
 
+        /// <summary>1 接続内のコマンド実行を直列化し、実行中のエラーで接続を閉じる基底クラスです。</summary>
         protected abstract class Session : IRemoteShell
         {
             readonly SemaphoreSlim gate = new SemaphoreSlim(1, 1);
             int closed;
-            public bool StripEcho { get; internal set; }
+            public bool StripEcho { get; internal set; } // コマンドエコーを出力から除くかどうか
+
+            /// <summary>指定した接続先で認証し、コマンドを実行できる状態にします。</summary>
             public abstract Task Connect(RemoteSettings settings, string password, CancellationToken token);
+
+            /// <summary>排他制御下で 1 行のコマンドを実行し、ミリ秒単位の制限時間内に応答を取得します。</summary>
             protected abstract Task<CommandResult> Run(string command, int ms, CancellationToken token);
+
+            /// <summary>通信方式固有の接続資源を解放します。</summary>
             protected abstract void Close();
 
+            /// <summary>コマンドと制限時間を検査し、先行する実行の完了を待ってから送信します。</summary>
+            /// <remarks>
+            /// 実行中に例外が発生するとセッションを破棄します。順番待ちの間にキャンセルしても実行中のコマンドには影響しません。
+            /// </remarks>
             public async Task<CommandResult> ExecuteAsync(string command, int timeoutMs,
                 CancellationToken cancellationToken)
             {
@@ -50,6 +64,7 @@ namespace Common.Net.Providers
                 finally { gate.Release(); }
             }
 
+            /// <summary>初回の呼び出しでセッションを閉じ、以降の実行を禁止します。</summary>
             public void Dispose()
             {
                 if (Interlocked.Exchange(ref closed, 1) == 0) Close();

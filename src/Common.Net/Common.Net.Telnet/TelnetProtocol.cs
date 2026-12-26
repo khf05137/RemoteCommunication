@@ -3,11 +3,13 @@ using System.Text;
 
 namespace Common.Net
 {
-    // Keep both parser and character decoder state across TCP reads.
+    /// <summary>TCP の受信境界をまたいで制御シーケンスの解析状態と文字デコーダーの状態を保持します。</summary>
     internal sealed class TelnetProtocol
     {
         const byte Iac = 255, Do = 253, Dont = 254, Will = 251, Wont = 252;
         const byte Echo = 1, SuppressGoAhead = 3, TerminalType = 24;
+
+        /// <summary>次のバイトを本文、制御コマンド、オプション、サブネゴシエーションのいずれとして読むかを表します。</summary>
         enum State { Text, Command, Option, Sub, SubCommand }
         State state;
         byte verb, subOption, subValue;
@@ -17,13 +19,16 @@ namespace Common.Net
         readonly char[] chars;
 
         bool pendingLocal = true, pendingRemote = true;
-        internal bool Binary => local[0];
+        internal bool Binary => local[0]; // 送信側で BINARY オプションが有効かどうか
+
+        /// <summary>使用する文字コードと受信バッファーのサイズに合わせてデコーダーと文字領域を初期化します。</summary>
         internal TelnetProtocol(Encoding encoding, int size)
         {
             decoder = encoding.GetDecoder();
             chars = new char[encoding.GetMaxCharCount(size)];
         }
 
+        /// <summary>受信バッファーから制御情報を取り除いて本文をデコードし、必要な交渉応答を reply に追加します。</summary>
         internal string Decode(byte[] buffer, int count, List<byte> reply)
         {
             int length = 0;
@@ -71,6 +76,7 @@ namespace Common.Net
             return new string(chars, 0, decoder.GetChars(buffer, 0, length, chars, 0, false));
         }
 
+        /// <summary>送受信方向ごとのオプション状態を更新し、重複する交渉への応答を抑制します。</summary>
         void Negotiate(byte option, List<byte> reply)
         {
             bool peer = verb == Will || verb == Wont;
@@ -80,7 +86,7 @@ namespace Common.Net
             {
                 if (peer) pendingRemote = false; else pendingLocal = false;
                 active[0] = enable;
-                return; // Acknowledgement of our initial BINARY request.
+                return; // 接続時に送信した BINARY 要求への応答なので、再度要求しない。
             }
             bool supported = option == 0 || option == SuppressGoAhead ||
                 (peer ? option == Echo : option == TerminalType);

@@ -7,8 +7,10 @@ using System.IO;
 
 namespace Common.Net.Providers
 {
+    /// <summary>コマンドごとに登録した応答を返すシェルを、ネットワーク接続なしで提供します。</summary>
     public sealed class MockShellProvider : IRemoteShellProvider
     {
+        /// <summary>設定内の応答一覧または DataSource の外部 XML から模擬シェルを生成します。</summary>
         public Task<IRemoteShell> OpenAsync(RemoteSettings settings, string password, CancellationToken token)
         {
             token.ThrowIfCancellationRequested();
@@ -24,12 +26,14 @@ namespace Common.Net.Providers
             return Task.FromResult<IRemoteShell>(new MockShell(replies));
         }
 
+        /// <summary>コマンド文字列の完全一致で応答を選択する模擬シェルです。</summary>
         sealed class MockShell : IRemoteShell
         {
             readonly Dictionary<string, MockReply> replies =
                 new Dictionary<string, MockReply>(StringComparer.Ordinal);
             volatile bool closed;
 
+            /// <summary>コマンド名をキーに応答を登録し、空の名前や重複を拒否します。</summary>
             internal MockShell(MockReply[] configured)
             {
                 foreach (var reply in configured ?? Array.Empty<MockReply>())
@@ -40,6 +44,7 @@ namespace Common.Net.Providers
                 }
             }
 
+            /// <summary>登録した出力行のコピーとログを返します。未登録のコマンドは例外になります。</summary>
             public Task<CommandResult> ExecuteAsync(string command, int timeoutMs, CancellationToken cancellationToken)
             {
                 if (closed) throw new ObjectDisposedException(nameof(MockShell));
@@ -51,6 +56,7 @@ namespace Common.Net.Providers
                 return Task.FromResult(new CommandResult(lines, reply.RawLog ?? string.Join("\n", lines)));
             }
 
+            /// <summary>模擬シェルを閉じ、以降のコマンド実行を禁止します。</summary>
             public void Dispose() => closed = true;
         }
     }

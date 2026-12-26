@@ -7,35 +7,43 @@ using System.Xml.Serialization;
 
 namespace Common.Net.Providers
 {
+    /// <summary>1 つのセッションでファイルを送受信するための共通インターフェースです。</summary>
     public interface IFileTransfer : IDisposable
     {
+        /// <summary>ローカルファイルを、ファイル名を含むリモートパスへ送信します。</summary>
         Task UploadAsync(string localPath, string remotePath, CancellationToken token = default(CancellationToken));
+
+        /// <summary>リモートファイルを、ファイル名を含むローカルパスへ保存します。</summary>
         Task DownloadAsync(string remotePath, string localPath, CancellationToken token = default(CancellationToken));
     }
 
+    /// <summary>転送方式ごとに接続済みのファイル転送セッションを生成します。</summary>
     public interface IFileTransferProvider
     {
+        /// <summary>接続設定とパスワードを使ってセッションを開きます。使用後は呼び出し側で破棄します。</summary>
         Task<IFileTransfer> OpenAsync(TransferSettings settings, string password, CancellationToken token);
     }
 
+    /// <summary>転送方式の選択、接続先、認証とモックの設定を XML の Transfer 要素に対応付けます。</summary>
     [XmlRoot("Transfer")]
     public sealed class TransferSettings
     {
-        [XmlAttribute] public string Protocol { get; set; }
-        [XmlAttribute] public string Assembly { get; set; }
-        [XmlAttribute] public string Type { get; set; }
-        public string Host { get; set; }
-        public string User { get; set; }
-        public int? Port { get; set; }
-        public int FtpPort { get; set; } = 21;
-        public bool KeepAlive { get; set; } = true;
-        public int ScpPort { get; set; } = 22;
-        public int TimeoutMs { get; set; } = 30000;
-        public string HostKeySha256 { get; set; }
-        public string MockRoot { get; set; }
-        [XmlIgnore] public string ConfigurationDirectory { get; private set; }
-        [XmlAnyElement] public XmlElement[] Options { get; set; }
+        [XmlAttribute] public string Protocol { get; set; } // 転送方式の短縮指定（FTP、SCP、Mock）。Assembly・Type と併用不可
+        [XmlAttribute] public string Assembly { get; set; } // 転送プロバイダーを含む DLL のファイル名
+        [XmlAttribute] public string Type { get; set; } // IFileTransferProvider を実装するクラスの完全修飾名
+        public string Host { get; set; } // 接続先のホスト名または IP アドレス
+        public string User { get; set; } // 認証に使用するユーザー名
+        public int? Port { get; set; } // 指定時に FtpPort・ScpPort より優先する接続先ポート
+        public int FtpPort { get; set; } = 21; // FTP の既定ポート
+        public bool KeepAlive { get; set; } = true; // 同じ FTP セッション内で制御接続を再利用するかどうか
+        public int ScpPort { get; set; } = 22; // SCP の既定ポート
+        public int TimeoutMs { get; set; } = 30000; // FTP の要求、SCP の接続と転送に適用する制限時間（ミリ秒）
+        public string HostKeySha256 { get; set; } // SCP で照合するサーバーのホスト鍵の SHA-256 指紋
+        public string MockRoot { get; set; } // 転送先を模擬する既存のローカルフォルダー
+        [XmlIgnore] public string ConfigurationDirectory { get; private set; } // 設定ファイルを読み込んだフォルダー。相対パスの基準
+        [XmlAnyElement] public XmlElement[] Options { get; set; } // 独自プロバイダーに渡す追加の XML 要素
 
+        /// <summary>DTD を禁止して XML を読み込み、相対パスの基準となる設定ファイルの場所を記録します。</summary>
         public static TransferSettings Load(string path)
         {
             var full = Path.GetFullPath(path);
@@ -48,6 +56,7 @@ namespace Common.Net.Providers
             }
         }
 
+        /// <summary>ホスト名とユーザー名が空でないこと、パスワードが null でないこと、ポート範囲と制限時間を検査します。</summary>
         public void ValidateConnection(string password, int port)
         {
             if (string.IsNullOrWhiteSpace(Host) || string.IsNullOrWhiteSpace(User))

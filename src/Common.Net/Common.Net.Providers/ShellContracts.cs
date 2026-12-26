@@ -7,17 +7,21 @@ using System.Xml.Serialization;
 
 namespace Common.Net.Providers
 {
+    /// <summary>接続済みのシェルでコマンドを実行するための共通インターフェースです。</summary>
     public interface IRemoteShell : IDisposable
     {
+        /// <summary>コマンドを実行し、出力行と受信ログを返します。制限時間はミリ秒で指定します。</summary>
         Task<CommandResult> ExecuteAsync(string command, int timeoutMs = 10000,
             CancellationToken cancellationToken = default(CancellationToken));
     }
 
+    /// <summary>シェルの実行結果を、利用しやすい出力行と受信ログの両方で保持します。</summary>
     public sealed class CommandResult
     {
-        public string[] Output { get; }
-        public string RawLog { get; }
+        public string[] Output { get; } // プロバイダーが応答から取り出した出力行
+        public string RawLog { get; } // プロバイダーが返す受信ログ。省略時は空文字列
 
+        /// <summary>出力行と受信ログを保持します。どちらも null は指定できません。</summary>
         public CommandResult(string[] output, string rawLog = "")
         {
             Output = output ?? throw new ArgumentNullException(nameof(output));
@@ -25,26 +29,28 @@ namespace Common.Net.Providers
         }
     }
 
+    /// <summary>シェルの選択、接続先、認証とモックの設定を XML の Remote 要素に対応付けます。</summary>
     [XmlRoot("Remote")]
     public sealed class RemoteSettings
     {
-        [XmlAttribute] public string Protocol { get; set; }
-        public string Host { get; set; }
-        [XmlAttribute] public string Assembly { get; set; }
-        [XmlAttribute] public string Type { get; set; }
-        public int? Port { get; set; }
-        public string DataSource { get; set; }
-        [XmlIgnore] public string ConfigurationDirectory { get; private set; }
-        [XmlAnyElement] public XmlElement[] Options { get; set; }
-        public string User { get; set; }
-        public int TelnetPort { get; set; } = 23;
-        public int SshPort { get; set; } = 22;
-        public string LoginPrompt { get; set; } = "$";
-        public string HostKeySha256 { get; set; }
-        public bool StripEcho { get; set; } = true;
+        [XmlAttribute] public string Protocol { get; set; } // 通信方式の短縮指定（Telnet、SSH、Mock）。Assembly・Type と併用不可
+        public string Host { get; set; } // 接続先のホスト名または IP アドレス
+        [XmlAttribute] public string Assembly { get; set; } // シェルプロバイダーを含む DLL のファイル名
+        [XmlAttribute] public string Type { get; set; } // IRemoteShellProvider を実装するクラスの完全修飾名
+        public int? Port { get; set; } // 指定時に TelnetPort・SshPort より優先する接続先ポート
+        public string DataSource { get; set; } // モック応答を定義した外部 XML のパス。Replies と併用不可
+        [XmlIgnore] public string ConfigurationDirectory { get; private set; } // 設定ファイルを読み込んだフォルダー。相対パスの基準
+        [XmlAnyElement] public XmlElement[] Options { get; set; } // 独自プロバイダーに渡す追加の XML 要素
+        public string User { get; set; } // 認証に使用するユーザー名
+        public int TelnetPort { get; set; } = 23; // Telnet の既定ポート
+        public int SshPort { get; set; } = 22; // SSH の既定ポート
+        public string LoginPrompt { get; set; } = "$"; // Telnet のログイン成功を判定するシェルプロンプトの末尾文字列
+        public string HostKeySha256 { get; set; } // SSH で照合するサーバーのホスト鍵の SHA-256 指紋
+        public bool StripEcho { get; set; } = true; // 応答の先頭行が送信コマンドと一致するときに出力から除くかどうか
 
-        [XmlElement("Reply")] public MockReply[] Replies { get; set; }
+        [XmlElement("Reply")] public MockReply[] Replies { get; set; } // 設定内に直接記述するコマンド別のモック応答
 
+        /// <summary>DTD を禁止して XML を読み込み、相対パスの基準となる設定ファイルの場所を記録します。</summary>
         public static RemoteSettings Load(string path)
         {
             using (var reader = XmlReader.Create(path, new XmlReaderSettings
@@ -57,15 +63,18 @@ namespace Common.Net.Providers
         }
     }
 
+    /// <summary>モックシェルで 1 つのコマンドに対応する出力行とログを定義します。</summary>
     public sealed class MockReply
     {
-        [XmlAttribute] public string Command { get; set; }
-        [XmlElement("Line")] public string[] Lines { get; set; }
-        public string RawLog { get; set; }
+        [XmlAttribute] public string Command { get; set; } // 応答の検索に使うコマンド全文。大文字と小文字を区別
+        [XmlElement("Line")] public string[] Lines { get; set; } // コマンドに対して返す出力行。省略時は空の配列
+        public string RawLog { get; set; } // 模擬受信ログ。省略時は出力行を LF で連結
     }
 
+    /// <summary>通信方式ごとに接続済みのシェルを生成します。</summary>
     public interface IRemoteShellProvider
     {
+        /// <summary>接続設定とパスワードを使ってシェルを開きます。使用後は呼び出し側で破棄します。</summary>
         Task<IRemoteShell> OpenAsync(RemoteSettings settings, string password, CancellationToken token);
     }
 }

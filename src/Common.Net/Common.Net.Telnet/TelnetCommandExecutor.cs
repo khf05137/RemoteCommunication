@@ -9,13 +9,15 @@ using System.Threading.Tasks;
 
 namespace Common.Net
 {
+    /// <summary>開始・終了マーカーで区切ったコマンドの出力、終了コード、受信ログを保持します。</summary>
     public sealed class TelnetCommandResult
     {
-        public int ExitCode { get; }
-        public bool Success => ExitCode == 0;
-        public string[] Output { get; }
-        public string RawLog { get; }
+        public int ExitCode { get; } // シェルが終了マーカーに付加したコマンドの終了コード
+        public bool Success => ExitCode == 0; // 終了コードが 0 なら true
+        public string[] Output { get; } // マーカー間から取り出したコマンドの出力行
+        public string RawLog { get; } // マーカーやコマンドエコーを含む受信文字列
 
+        /// <summary>マーカー間の文字列を行に分割し、終了コードと元のログを保持します。</summary>
         internal TelnetCommandResult(int code, string text, string raw)
         {
             ExitCode = code;
@@ -30,16 +32,21 @@ namespace Common.Net
         }
     }
 
-    // Optional framing for trusted commands in a POSIX shell.
+    /// <summary>POSIX シェル上で一意のマーカーを使い、信頼できるコマンドの出力と終了コードを取得します。</summary>
     public sealed class TelnetCommandExecutor
     {
         readonly TelnetClient client;
 
+        /// <summary>呼び出し側が所有する Telnet クライアントを使ってコマンド実行の準備をします。</summary>
         public TelnetCommandExecutor(TelnetClient client)
         {
             this.client = client ?? throw new ArgumentNullException(nameof(client));
         }
 
+        /// <summary>ログイン済みのシェルで 1 行を実行し、終了マーカーまでの応答から結果を取り出します。</summary>
+        /// <remarks>
+        /// 入力はシェルの eval で実行されます。信頼できるコマンドだけを渡してください。既定では標準エラー出力を破棄します。
+        /// </remarks>
         public Task<TelnetCommandResult> ExecuteAsync(string command, int timeoutMs = 5000,
             bool includeStandardError = false,
             CancellationToken cancellationToken = default(CancellationToken))
@@ -51,7 +58,7 @@ namespace Common.Net
                 string id = Guid.NewGuid().ToString("N");
                 string begin = "__BEGIN_" + id + "__";
                 string end = "__END_" + id + "__";
-                // The literal markers never appear in the echoed input line.
+                // 入力エコーに完全なマーカーが現れないよう、識別子を printf の引数として渡す。
                 string quoted = "'" + command.Replace("'", "'\\''") + "'";
                 string line = "printf '\\n__BEGIN_%s__\\n' " + id +
                     "; eval " + quoted + (includeStandardError ? "" : " 2>/dev/null") +
@@ -66,7 +73,7 @@ namespace Common.Net
                 if (!first.Success || last.Index <= start)
                     throw new InvalidDataException("Missing command frame.");
                 string output = raw.Substring(start, last.Index - start);
-                // Remove only the extra separator emitted by printf.
+                // コマンド自身の出力は残し、printf が補った末尾の改行だけを取り除く。
                 output = Regex.Replace(output, @"\r?\n\z", "");
                 return new TelnetCommandResult(int.Parse(last.Groups[1].Value), output, raw);
             }, timeoutMs, cancellationToken);

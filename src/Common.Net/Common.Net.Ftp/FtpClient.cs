@@ -6,8 +6,13 @@ using System.Threading.Tasks;
 
 namespace Common.Net
 {
+    /// <summary>パッシブモードでバイナリ転送を行い、接続の再利用範囲をクライアントごとに分離します。</summary>
     public sealed class FtpClient : FileTransferClient
     {
+        /// <summary>PWD でログインを確認してから FTP クライアントを返します。</summary>
+        /// <remarks>
+        /// keepAlive が有効な場合、同じクライアントの要求間で制御接続を再利用します。転送の完了を待ってから Dispose を呼び出してください。
+        /// </remarks>
         public static async Task<FtpClient> OpenAsync(string host, string user, string password,
             int port = 21, int timeoutMs = 30000, bool keepAlive = true,
             CancellationToken token = default)
@@ -31,6 +36,7 @@ namespace Common.Net
         readonly int timeout;
         readonly CancellationTokenSource lifetime = new CancellationTokenSource();
 
+        /// <summary>接続先の基準 URI、認証情報、要求ごとの制限時間と接続の再利用設定を保持します。</summary>
         FtpClient(string host, int port, NetworkCredential credentials, int timeout, bool keepAlive)
         {
             if (Uri.CheckHostName(host) == UriHostNameType.Unknown)
@@ -41,19 +47,23 @@ namespace Common.Net
             this.keepAlive = keepAlive;
         }
 
+        /// <summary>作業ディレクトリを問い合わせて、ファイルを変更せずにログインを確認します。</summary>
         Task CheckLoginAsync(CancellationToken token)
             => RequestAsync(WebRequestMethods.Ftp.PrintWorkingDirectory, "", null, token);
 
+        /// <summary>STOR で入力ストリームを指定のリモートファイルに送信します。</summary>
         protected override Task SendAsync(Stream source, string path, CancellationToken token)
             => RequestAsync(WebRequestMethods.Ftp.UploadFile, path, source, token);
 
+        /// <summary>RETR で取得したファイルを出力ストリームに書き込みます。</summary>
         protected override Task ReceiveAsync(string path, Stream destination, CancellationToken token)
             => RequestAsync(WebRequestMethods.Ftp.DownloadFile, path, destination, token);
 
+        /// <summary>リモートパスを URI に変換し、要求全体にタイムアウトとキャンセルを適用します。</summary>
         async Task RequestAsync(string method, string path, Stream data, CancellationToken token)
         {
             token.ThrowIfCancellationRequested();
-            // FTP URI /name is login-relative. /%2Fname is absolute on the server.
+            // FTP の URI では /name はログイン先からの相対パス、/%2Fname は絶対パスを表す。
             var uri = new Uri(root + Uri.EscapeDataString(path));
             idle = false;
             using (var limit = CancellationTokenSource.CreateLinkedTokenSource(token, lifetime.Token))
@@ -76,6 +86,10 @@ namespace Common.Net
             }
         }
 
+        /// <summary>FTP 要求を実行し、転送完了の応答を確認します。</summary>
+        /// <remarks>
+        /// 接続の再利用が有効で、送信ストリームの取得時に既知の例外が発生した場合に限り、データを書き込む前に 1 回だけ再試行します。
+        /// </remarks>
         async Task ExecuteAsync(Uri uri, string method, Stream data, bool reuse, int timeoutMs,
             CancellationToken token)
         {
@@ -106,8 +120,8 @@ namespace Common.Net
                             catch (NullReferenceException ex) when (attempt == 0 && reuse &&
                                 ex.StackTrace?.Contains("System.Net.FtpWebRequest.EndGetRequestStream(") == true)
                             {
-                                // Observed on .NET Framework after an idle disconnect.
-                                // Never replay a transfer after writing any payload.
+                                // .NET Framework ではアイドル切断後、送信ストリームの取得時にこの例外が発生することがある。
+                                // データを書き込んだ後の再送は避けるため、再試行の対象をストリーム取得に限定する。
                                 request.Abort();
                                 continue;
                             }
@@ -135,11 +149,12 @@ namespace Common.Net
             }
         }
 
+        /// <summary>進行中の要求を中断し、再利用可能な待機中の制御接続があれば短い制限時間で切断を試みます。</summary>
         protected override void Close()
         {
             lifetime.Cancel();
-            // Only a successful, idle request can leave a reusable control connection.
-            // Do not open a new session just to send QUIT after an error.
+            // 直前の要求が成功し、制御接続を再利用できる場合だけ終了処理を行う。
+            // 要求の失敗後に QUIT のためだけに再ログインするのを避ける。
             if (!idle) return;
             int closeTimeout = Math.Min(timeout, 2000);
             using (var limit = new CancellationTokenSource(closeTimeout))
@@ -152,7 +167,7 @@ namespace Common.Net
                 catch (Exception ex) when (ex is WebException || ex is IOException ||
                     ex is OperationCanceledException || ex is ObjectDisposedException)
                 {
-                    // Best effort: the server may already have closed the control socket.
+                    // サーバーが先に切断した場合もあるため、終了処理の失敗はログに残す。
                     System.Diagnostics.Trace.TraceWarning("FTP close failed: {0}", ex.GetType().Name);
                 }
             }

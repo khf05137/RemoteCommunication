@@ -3,11 +3,16 @@ using System.Threading;
 
 namespace Common.Net.Providers
 {
+    /// <remarks>UseMock は現在の非同期実行コンテキスト内でシェルの生成方法を一時的に変更します。</remarks>
     public static partial class RemoteShell
     {
-        // An override follows the current execution context across await.
+        // await をまたいでも、同じ実行コンテキストでは設定したモックを使う。
         static readonly AsyncLocal<MockScope> currentMock = new AsyncLocal<MockScope>();
 
+        /// <summary>OpenAsync の呼び出しを指定のファクトリに振り替えます。</summary>
+        /// <remarks>
+        /// 戻り値を using で管理してください。入れ子にした場合は内側から順に破棄すると直前の設定に戻ります。
+        /// </remarks>
         public static IDisposable UseMock(Func<RemoteSettings, CancellationToken, IRemoteShell> factory)
         {
             if (factory == null) throw new ArgumentNullException(nameof(factory));
@@ -16,12 +21,14 @@ namespace Common.Net.Providers
             return scope;
         }
 
+        /// <summary>非同期処理をまたいで有効なシェルの生成方法と、その直前の設定を保持します。</summary>
         sealed class MockScope : IDisposable
         {
             readonly MockScope previous;
             readonly Func<RemoteSettings, CancellationToken, IRemoteShell> factory;
             volatile bool closed;
 
+            /// <summary>新しいファクトリと、終了時に復元する外側のスコープを記録します。</summary>
             internal MockScope(Func<RemoteSettings, CancellationToken, IRemoteShell> factory,
                 MockScope previous)
             {
@@ -29,14 +36,16 @@ namespace Common.Net.Providers
                 this.previous = previous;
             }
 
+            /// <summary>有効なスコープのファクトリからシェルを取得し、破棄済みの場合は実通信を行わず例外を返します。</summary>
             internal IRemoteShell Open(RemoteSettings settings, CancellationToken token)
             {
-                // A child task that outlives its scope must never fall back to the network.
+                // スコープ終了後も動く子タスクが誤って実機に接続するのを防ぐ。
                 if (closed) throw new ObjectDisposedException(nameof(MockScope));
                 return factory(settings, token) ??
                     throw new InvalidOperationException("Mock factory returned null.");
             }
 
+            /// <summary>現在のスコープを閉じて前の設定を復元します。破棄順が逆の場合は例外になります。</summary>
             public void Dispose()
             {
                 if (closed) return;
