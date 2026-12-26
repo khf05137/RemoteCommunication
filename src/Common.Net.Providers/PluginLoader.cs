@@ -13,19 +13,27 @@ namespace Common.Net.Providers
                 !file.EndsWith(".dll", StringComparison.OrdinalIgnoreCase))
                 throw new ArgumentException("Specify a DLL file name and a full provider type name.");
 
-            var directory = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Plugins");
-            var path = Path.Combine(directory, file);
-            if (!File.Exists(path)) throw new FileNotFoundException("Missing provider: " + file, path);
-            if (((File.GetAttributes(directory) | File.GetAttributes(path)) & FileAttributes.ReparsePoint) != 0)
-                throw new IOException("Plugin links are not supported.");
-
-            var assembly = Assembly.LoadFrom(path);
+            var current = typeof(PluginLoader).Assembly;
+            var assembly = string.Equals(file, current.GetName().Name + ".dll", StringComparison.OrdinalIgnoreCase)
+                ? current
+                : LoadExternal(file);
             var type = assembly.GetType(typeName, throwOnError: true);
             if (type.Assembly != assembly || !type.IsVisible || type.IsAbstract ||
                 type.ContainsGenericParameters || !typeof(TProvider).IsAssignableFrom(type) ||
                 type.GetConstructor(Type.EmptyTypes) == null)
                 throw new ArgumentException("Expected a public provider with a default constructor implementing " + typeof(TProvider).FullName + ".");
             return (TProvider)Activator.CreateInstance(type);
+        }
+
+        static Assembly LoadExternal(string file)
+        {
+            var directory = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Plugins");
+            var path = Path.Combine(directory, file);
+            if (!File.Exists(path)) throw new FileNotFoundException("Missing provider: " + file, path);
+            if (((File.GetAttributes(directory) | File.GetAttributes(path)) & FileAttributes.ReparsePoint) != 0)
+                throw new IOException("Plugin links are not supported.");
+
+            return Assembly.LoadFrom(path);
         }
     }
 }

@@ -4,9 +4,9 @@ using System.Net;
 using System.Threading;
 using System.Threading.Tasks;
 
-namespace Common.Net.Providers.Ftp
+namespace Common.Net.Providers
 {
-    public sealed class FtpProvider : IFileTransferProvider
+    public sealed class BaselineFtpProvider : IFileTransferProvider
     {
         public async Task<IFileTransfer> OpenAsync(TransferSettings s, string password, CancellationToken token)
         {

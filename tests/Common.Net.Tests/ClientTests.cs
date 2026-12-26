@@ -10,15 +10,14 @@ namespace ClientTests
     public class StandaloneTests
     {
         [TestMethod]
-        public void ClientsDoNotReferenceProvidersOrContracts()
+        public void ClientsShareOneAssemblyAndNamespace()
         {
-            Assert.AreEqual("Common.Net.Telnet", typeof(TelnetClient).Assembly.GetName().Name);
+            var assembly = typeof(Common.Net.Providers.RemoteShell).Assembly;
             foreach (var type in new[] { typeof(TelnetClient), typeof(SshClient), typeof(FtpClient),
                 typeof(ScpClient), typeof(FileTransferClient) })
             {
                 Assert.AreEqual("Common.Net", type.Namespace);
-                foreach (var dependency in type.Assembly.GetReferencedAssemblies())
-                    Assert.IsFalse(dependency.Name.StartsWith("Common.Net.Providers", StringComparison.Ordinal), dependency.Name);
+                Assert.AreSame(assembly, type.Assembly);
             }
         }
 

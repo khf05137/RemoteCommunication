@@ -23,11 +23,8 @@ partial class Program
             for (int trial = 1; trial <= 3; trial++)
             using (var server = new LoopbackServer(payload))
             {
-                var settings = new TransferSettings
-                {
-                    Protocol = "FTP", Host = "127.0.0.1", Port = server.Port,
-                    User = "demo", TimeoutMs = 10000
-                };
+                var settings = Settings(server);
+                settings.TimeoutMs = 10000;
                 string label = $"FTP-PROBE keep={args[0]} trial={trial}";
                 var watch = Stopwatch.StartNew();
                 using (var ftp = await RemoteFileTransfer.OpenAsync(settings, "example"))

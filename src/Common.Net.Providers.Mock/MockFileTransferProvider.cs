@@ -3,7 +3,7 @@ using System.IO;
 using System.Threading;
 using System.Threading.Tasks;
 
-namespace Common.Net.Providers.Mock
+namespace Common.Net.Providers
 {
     public sealed class MockFileTransferProvider : IFileTransferProvider
     {

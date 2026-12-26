@@ -58,8 +58,8 @@ namespace TransferTests
             StringAssert.Contains(error.Message, "Host");
 
             options.Protocol = null;
-            options.Assembly = "Common.Net.Providers." + protocol + ".dll";
-            options.Type = "Common.Net.Providers." + protocol + "." + protocol + "Provider";
+            options.Assembly = "Common.Net.dll";
+            options.Type = "Common.Net.Providers." + protocol + "Provider";
             var explicitError = await Assert.ThrowsExceptionAsync<ArgumentException>(
                 () => RemoteFileTransfer.OpenAsync(options, "example"));
             Assert.AreEqual(error.Message, explicitError.Message);
@@ -117,8 +117,8 @@ namespace TransferTests
         public async Task InvalidAssemblyNeverFallsBack()
         {
             settings.Protocol = null;
-            settings.Assembly = "../Common.Net.Providers.Mock.dll";
-            settings.Type = "Common.Net.Providers.Mock.MockFileTransferProvider";
+            settings.Assembly = "../Common.Net.dll";
+            settings.Type = "Common.Net.Providers.MockFileTransferProvider";
             await Assert.ThrowsExceptionAsync<ArgumentException>(() => RemoteFileTransfer.OpenAsync(settings, null));
         }
     }

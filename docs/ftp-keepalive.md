@@ -4,7 +4,7 @@
 
 ## 条件
 
-- .NET Framework 4.8 向け Release ビルド。検証当時の FtpProvider.cs を一時フォルダーにコピーし、KeepAlive の代入値だけを変更。条件ごとに別プロセスで 3 回計測。
+- .NET Framework 4.8 向け Release ビルド。検証当時の FtpProvider.cs を一時フォルダーにコピーし、KeepAlive の代入値だけを変更。比較用の FtpBaseline.dll を一時ディレクトリの Plugins に配置し、Assembly と Type で選択。条件ごとに別プロセスで 3 回計測。
 - ループバックの簡易 FTP サーバーを試行ごとに新しいポートで起動。OpenAsync の PWD から 1 KiB × 100 件の逐次アップロード終了までを計測。PASV、バイナリ転送。サーバーはメモリ上で全件の受信内容を照合。
 - Dispose の 1 秒後に接続数を記録し、同一ホスト・ポート・ユーザー・パスワードで再度 OpenAsync して 1 件追加。再オープン後の転送と待ち時間は計測時間に含めていません。
 

@@ -3,7 +3,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using Common.Net;
 
-namespace Common.Net.Providers.Telnet
+namespace Common.Net.Providers
 {
     public sealed class TelnetProvider : ShellProviderBase
     {

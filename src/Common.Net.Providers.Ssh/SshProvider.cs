@@ -2,7 +2,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using Common.Net;
 
-namespace Common.Net.Providers.Ssh
+namespace Common.Net.Providers
 {
     public sealed class SshProvider : IRemoteShellProvider
     {

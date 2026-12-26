@@ -4,22 +4,22 @@
 
 ## 標準の通信プラグイン
 
-.NET Framework 4.8 のビルドで解決した実行時パッケージを示します。Telnet、FTP と Mock の実装、ローダー、共通型には外部の通信用 NuGet パッケージは不要です。プロバイダーは [独自実装に差し替え](docs/plugins.md) できます。
+.NET Framework 4.8 のビルドで解決した実行時パッケージを示します。Common.Net.dll は SSH と SCP のために SSH.NET を参照します。プロバイダーは [独自実装に差し替え](docs/plugins.md) できます。
 
 | パッケージ | バージョン | 使用するクライアント | ライセンス |
 |---|---|---|---|
-| [BouncyCastle.Cryptography](https://www.nuget.org/packages/BouncyCastle.Cryptography/2.7.0) | 2.7.0 | Common.Net.Scp, Common.Net.Ssh | MIT |
-| [Microsoft.Bcl.AsyncInterfaces](https://www.nuget.org/packages/Microsoft.Bcl.AsyncInterfaces/8.0.0) | 8.0.0 | Common.Net.Scp, Common.Net.Ssh | MIT |
-| [Microsoft.Bcl.Cryptography](https://www.nuget.org/packages/Microsoft.Bcl.Cryptography/10.0.15) | 10.0.15 | Common.Net.Scp, Common.Net.Ssh | MIT |
-| [Microsoft.Extensions.DependencyInjection.Abstractions](https://www.nuget.org/packages/Microsoft.Extensions.DependencyInjection.Abstractions/8.0.2) | 8.0.2 | Common.Net.Scp, Common.Net.Ssh | MIT |
-| [Microsoft.Extensions.Logging.Abstractions](https://www.nuget.org/packages/Microsoft.Extensions.Logging.Abstractions/8.0.3) | 8.0.3 | Common.Net.Scp, Common.Net.Ssh | MIT |
-| [SSH.NET](https://www.nuget.org/packages/SSH.NET/2026.0.1) | 2026.0.1 | Common.Net.Scp, Common.Net.Ssh | MIT |
-| [System.Buffers](https://www.nuget.org/packages/System.Buffers/4.6.1) | 4.6.1 | Common.Net.Scp, Common.Net.Ssh | MIT |
-| [System.Formats.Asn1](https://www.nuget.org/packages/System.Formats.Asn1/10.0.15) | 10.0.15 | Common.Net.Scp, Common.Net.Ssh | MIT |
-| [System.Memory](https://www.nuget.org/packages/System.Memory/4.6.3) | 4.6.3 | Common.Net.Scp, Common.Net.Ssh | MIT |
-| [System.Numerics.Vectors](https://www.nuget.org/packages/System.Numerics.Vectors/4.6.1) | 4.6.1 | Common.Net.Scp, Common.Net.Ssh | MIT |
-| [System.Runtime.CompilerServices.Unsafe](https://www.nuget.org/packages/System.Runtime.CompilerServices.Unsafe/6.1.2) | 6.1.2 | Common.Net.Scp, Common.Net.Ssh | MIT |
-| [System.Threading.Tasks.Extensions](https://www.nuget.org/packages/System.Threading.Tasks.Extensions/4.5.4) | 4.5.4 | Common.Net.Scp, Common.Net.Ssh | MIT |
+| [BouncyCastle.Cryptography](https://www.nuget.org/packages/BouncyCastle.Cryptography/2.7.0) | 2.7.0 | ScpClient, SshClient | MIT |
+| [Microsoft.Bcl.AsyncInterfaces](https://www.nuget.org/packages/Microsoft.Bcl.AsyncInterfaces/8.0.0) | 8.0.0 | ScpClient, SshClient | MIT |
+| [Microsoft.Bcl.Cryptography](https://www.nuget.org/packages/Microsoft.Bcl.Cryptography/10.0.15) | 10.0.15 | ScpClient, SshClient | MIT |
+| [Microsoft.Extensions.DependencyInjection.Abstractions](https://www.nuget.org/packages/Microsoft.Extensions.DependencyInjection.Abstractions/8.0.2) | 8.0.2 | ScpClient, SshClient | MIT |
+| [Microsoft.Extensions.Logging.Abstractions](https://www.nuget.org/packages/Microsoft.Extensions.Logging.Abstractions/8.0.3) | 8.0.3 | ScpClient, SshClient | MIT |
+| [SSH.NET](https://www.nuget.org/packages/SSH.NET/2026.0.1) | 2026.0.1 | ScpClient, SshClient | MIT |
+| [System.Buffers](https://www.nuget.org/packages/System.Buffers/4.6.1) | 4.6.1 | ScpClient, SshClient | MIT |
+| [System.Formats.Asn1](https://www.nuget.org/packages/System.Formats.Asn1/10.0.15) | 10.0.15 | ScpClient, SshClient | MIT |
+| [System.Memory](https://www.nuget.org/packages/System.Memory/4.6.3) | 4.6.3 | ScpClient, SshClient | MIT |
+| [System.Numerics.Vectors](https://www.nuget.org/packages/System.Numerics.Vectors/4.6.1) | 4.6.1 | ScpClient, SshClient | MIT |
+| [System.Runtime.CompilerServices.Unsafe](https://www.nuget.org/packages/System.Runtime.CompilerServices.Unsafe/6.1.2) | 6.1.2 | ScpClient, SshClient | MIT |
+| [System.Threading.Tasks.Extensions](https://www.nuget.org/packages/System.Threading.Tasks.Extensions/4.5.4) | 4.5.4 | ScpClient, SshClient | MIT |
 
 ## テストと開発
 

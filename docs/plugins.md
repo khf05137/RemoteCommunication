@@ -1,6 +1,6 @@
 # プラグインの差し替えと機能追加
 
-アプリと独自プラグインは共通の `Common.Net.Providers` を参照します。各プラグインは通信に使うライブラリを自由に選べます。
+アプリと独自プラグインは [Common.Net.csproj](../src/Common.Net.csproj) を参照します。共通インターフェースの名前空間は `Common.Net.Providers` です。
 
 | 用途 | 共通型 | 接続を生成する型 | 接続後の操作 |
 |---|---|---|---|
@@ -10,8 +10,8 @@
 ## 独自のシェル実装を追加する例
 
 1. .NET Framework 4.8 のクラスライブラリを作成します。以下ではアセンブリ名を `Example.Device` にします。
-2. Common.Net.Providers.csproj をプロジェクト参照します。以下の例は接続を模擬し、機器の状態を返します。
-3. ビルドした Example.Device.dll を実行ファイル横の Plugins に置きます。Common.Net.Providers.dll と Common.Net.Transfers.dll は EXE 横に 1 個だけ置きます。
+2. Common.Net.csproj をプロジェクト参照します。以下の例は接続を模擬し、機器の状態を返します。
+3. ビルドした Example.Device.dll を EXE 横の Plugins に置きます。Common.Net.dll は EXE 横のものを共用します。
 4. 下の XML を設定ファイルにして起動します。標準プラグインの選択に使う Protocol は指定しません。
 
 ```csharp
@@ -57,7 +57,7 @@ namespace Example.Device
 
 ## 外部コンポーネントを使わない構成
 
-アプリからCommon.Net.Providers.csproj を参照します。標準のデモとテストは全プロバイダーをビルドするため、独自の配布構成では必要なプロジェクトだけを選びます。たとえば SSH.NET を使わない場合は Common.Net.Providers.Ssh と Common.Net.Providers.Scp をビルド・配布対象から外し、代わりのプロバイダーを指定できます。自作アプリにデモの ShellPlugins.targets や FileTransferPlugins.targets を取り込む必要はありません。
+`Protocol` は標準 Provider を直接生成します。`Assembly="Common.Net.dll"` はロード済みの本体から型を検索します。その他の DLL 名を指定した場合だけ EXE 横の `Plugins` から読み込みます。パス指定や他の Provider への自動切り替えはできません。
 
 プラグインは同一プロセスで動作します。共通 DLL の互換性と依存バージョンの衝突を確認してください。秘密情報を受け取るため、第三者が書き換えられる場所からは読み込まないでください。配布前に、使用しない DLL やテスト用設定が残っていないことを確認します。
 

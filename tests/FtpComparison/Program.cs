@@ -54,7 +54,7 @@ partial class Program
         using (var server = new LoopbackServer(payload))
         {
             IFileTransferProvider provider;
-            if (name == "baseline") provider = new Common.Net.Providers.Ftp.FtpProvider();
+            if (name == "baseline") provider = new BaselineFtpProvider();
             else if (name == "pooled") provider = new PooledProvider();
             else provider = new FluentProvider(name == "openWrite");
             string result;

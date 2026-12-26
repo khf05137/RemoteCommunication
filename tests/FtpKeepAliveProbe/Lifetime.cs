@@ -7,7 +7,8 @@ using Common.Net.Providers;
 partial class Program
 {
     static TransferSettings Settings(LoopbackServer server, string user = "demo") =>
-        new TransferSettings { Protocol = "FTP", Host = "127.0.0.1",
+        new TransferSettings { Assembly = "FtpBaseline.dll", Type = "Common.Net.Providers.BaselineFtpProvider",
+            Host = "127.0.0.1",
             Port = server.Port, User = user, TimeoutMs = 5000 };
 
     static void Trace(LoopbackServer server, string label)

@@ -14,31 +14,30 @@ namespace Common.Net.Providers
             var scope = currentMock.Value;
             if (scope != null) return scope.Open(settings, cancellationToken);
 
-            var file = settings.Assembly;
-            var type = settings.Type;
-            if (file == null && type == null)
+            IFileTransferProvider provider;
+            if (settings.Assembly == null && settings.Type == null)
             {
                 switch (settings.Protocol?.Trim().ToUpperInvariant())
                 {
                     case "SCP":
-                        file = "Common.Net.Providers.Scp.dll";
-                        type = "Common.Net.Providers.Scp.ScpProvider";
+                        provider = new ScpProvider();
                         break;
                     case "FTP":
-                        file = "Common.Net.Providers.Ftp.dll";
-                        type = "Common.Net.Providers.Ftp.FtpProvider";
+                        provider = new FtpProvider();
                         break;
                     case "MOCK":
-                        file = "Common.Net.Providers.Mock.dll";
-                        type = "Common.Net.Providers.Mock.MockFileTransferProvider";
+                        provider = new MockFileTransferProvider();
                         break;
                     default: throw new ArgumentException("Specify Protocol or both Assembly and Type.");
                 }
             }
-            else if (!string.IsNullOrWhiteSpace(settings.Protocol))
-                throw new ArgumentException("Do not combine Protocol with Assembly and Type.");
+            else
+            {
+                if (!string.IsNullOrWhiteSpace(settings.Protocol))
+                    throw new ArgumentException("Do not combine Protocol with Assembly and Type.");
+                provider = PluginLoader.Load<IFileTransferProvider>(settings.Assembly, settings.Type);
+            }
 
-            var provider = PluginLoader.Load<IFileTransferProvider>(file, type);
             return await provider.OpenAsync(settings, password, cancellationToken).ConfigureAwait(false)
                 ?? throw new InvalidOperationException("The provider returned no session.");
         }

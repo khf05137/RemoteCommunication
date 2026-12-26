@@ -5,7 +5,7 @@ using System.Threading.Tasks;
 
 using System.IO;
 
-namespace Common.Net.Providers.Mock
+namespace Common.Net.Providers
 {
     public sealed class MockShellProvider : IRemoteShellProvider
     {

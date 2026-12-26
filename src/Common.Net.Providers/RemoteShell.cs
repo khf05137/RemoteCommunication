@@ -14,31 +14,30 @@ namespace Common.Net.Providers
             var scope = currentMock.Value;
             if (scope != null) return scope.Open(settings, cancellationToken);
 
-            var file = settings.Assembly;
-            var type = settings.Type;
-            if (file == null && type == null)
+            IRemoteShellProvider provider;
+            if (settings.Assembly == null && settings.Type == null)
             {
                 switch (settings.Protocol?.Trim().ToUpperInvariant())
                 {
                     case "SSH":
-                        file = "Common.Net.Providers.Ssh.dll";
-                        type = "Common.Net.Providers.Ssh.SshProvider";
+                        provider = new SshProvider();
                         break;
                     case "TELNET":
-                        file = "Common.Net.Providers.Telnet.dll";
-                        type = "Common.Net.Providers.Telnet.TelnetProvider";
+                        provider = new TelnetProvider();
                         break;
                     case "MOCK":
-                        file = "Common.Net.Providers.Mock.dll";
-                        type = "Common.Net.Providers.Mock.MockShellProvider";
+                        provider = new MockShellProvider();
                         break;
                     default: throw new ArgumentException("Specify Protocol or both Assembly and Type.");
                 }
             }
-            else if (!string.IsNullOrWhiteSpace(settings.Protocol))
-                throw new ArgumentException("Do not combine Protocol with Assembly and Type.");
+            else
+            {
+                if (!string.IsNullOrWhiteSpace(settings.Protocol))
+                    throw new ArgumentException("Do not combine Protocol with Assembly and Type.");
+                provider = PluginLoader.Load<IRemoteShellProvider>(settings.Assembly, settings.Type);
+            }
 
-            var provider = PluginLoader.Load<IRemoteShellProvider>(file, type);
             return await provider.OpenAsync(settings, password, cancellationToken).ConfigureAwait(false)
                 ?? throw new InvalidOperationException("The provider returned no session.");
         }

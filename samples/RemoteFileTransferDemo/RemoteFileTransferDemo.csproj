@@ -6,8 +6,7 @@
     <AutoGenerateBindingRedirects>true</AutoGenerateBindingRedirects>
   </PropertyGroup>
   <ItemGroup>
-    <ProjectReference Include="../../src/Common.Net.Providers/Common.Net.Providers.csproj" />
+    <ProjectReference Include="../../src/Common.Net.csproj" />
     <None Update="transfer.*.xml" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
-  <Import Project="../../src/Common.Net.Providers/FileTransferPlugins.targets" />
 </Project>
