@@ -61,7 +61,7 @@ Protocol の代わりに Assembly と Type の両方を指定できます。併�
 | Protocol | Assembly | Type |
 |---|---|---|
 | FTP | Common.Net.dll | Common.Net.Providers.FtpProvider |
-| SCP | Common.Net.dll | Common.Net.Providers.ScpProvider |
+| SCP | Common.Net.SshNet.dll | Common.Net.Providers.ScpProvider |
 | Mock | Common.Net.dll | Common.Net.Providers.MockFileTransferProvider |
 
 ```xml
@@ -70,7 +70,7 @@ Protocol の代わりに Assembly と Type の両方を指定できます。併�
 </Transfer>
 ```
 
-[Common.Net.csproj](../Common.Net.csproj) を参照し、EXE 横に Common.Net.dll と SSH.NET を含む依存 DLL を配置します。標準 Provider は内蔵されているため Plugins へのコピーは不要です。SCP のバインドリダイレクトは [App.config](../../samples/RemoteFileTransferDemo/App.config) を参照してください。
+アプリは [Common.Net.csproj](../Common.Net.csproj) を参照し、EXE 横に Common.Net.dll を配置します。SCP を使う場合は [プラグインの配布手順](../../README.md#必要な-dll-を選ぶ) に沿って Plugins に Common.Net.SshNet.dll と SSH.NET の依存 DLL を追加します。バインドリダイレクトは [App.config](../../samples/RemoteFileTransferDemo/App.config) を参照してください。
 
 独自 DLL は [IFileTransferProvider](../Common.Net.Providers/FileTransferContracts.cs) を実装した引数なしコンストラクター付き public クラスを用意し、接続済みの IFileTransfer を返します。XML の独自要素は Options に入ります。プラグインはアプリ権限で動作しパスワードを受け取るため、信頼できる DLL のみを使い、設定と Plugins の書き込み権限を管理してください。
 

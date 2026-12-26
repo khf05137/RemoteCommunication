@@ -1,0 +1,17 @@
+<Project>
+  <!-- Build for the demos and integration tests without linking SSH.NET into the host. -->
+  <ItemGroup>
+    <SshNetPlugin Include="$(MSBuildThisFileDirectory)Common.Net.SshNet.csproj" />
+    <ProjectReference Include="@(SshNetPlugin)" ReferenceOutputAssembly="false" PrivateAssets="all" />
+  </ItemGroup>
+  <Target Name="CopySshNetPlugin" AfterTargets="Build">
+    <MSBuild Projects="@(SshNetPlugin)" Targets="GetTargetPath" Properties="Configuration=$(Configuration)">
+      <Output TaskParameter="TargetOutputs" ItemName="SshNetPluginPath" />
+    </MSBuild>
+    <ItemGroup>
+      <SshNetFiles Include="%(SshNetPluginPath.RootDir)%(SshNetPluginPath.Directory)*.dll"
+                   Exclude="%(SshNetPluginPath.RootDir)%(SshNetPluginPath.Directory)Common.Net.dll" />
+    </ItemGroup>
+    <Copy SourceFiles="@(SshNetFiles)" DestinationFolder="$(TargetDir)Plugins" SkipUnchangedFiles="true" />
+  </Target>
+</Project>

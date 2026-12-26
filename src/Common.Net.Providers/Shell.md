@@ -11,12 +11,12 @@ Visual Studio 2022 でルートの RemoteCommunication.sln を開き、NuGet を
 
 | Protocol | Assembly | Type |
 |---|---|---|
-| SSH | Common.Net.dll | Common.Net.Providers.SshProvider |
+| SSH | Common.Net.SshNet.dll | Common.Net.Providers.SshProvider |
 | Telnet | Common.Net.dll | Common.Net.Providers.TelnetProvider |
 | Mock | Common.Net.dll | Common.Net.Providers.MockShellProvider |
 
 ```xml
-<Remote Assembly="Common.Net.dll" Type="Common.Net.Providers.SshProvider">
+<Remote Assembly="Common.Net.SshNet.dll" Type="Common.Net.Providers.SshProvider">
   <Host>127.0.0.1</Host>
   <Port>22</Port>
   <User>testuser</User>
@@ -43,7 +43,7 @@ $dir = '.\\samples\\RemoteShellDemo\\bin\\Release\\net48'
 
 ## ビルドと配布
 
-[Common.Net.csproj](../Common.Net.csproj) を参照し、EXE 横に Common.Net.dll と SSH.NET 一式を配置します。標準 Provider はすべて内蔵され、Plugins は外部 DLL 専用です。バインドリダイレクトは [App.config](../../samples/RemoteShellDemo/App.config) を参照してください。
+アプリは [Common.Net.csproj](../Common.Net.csproj) を参照し、EXE 横に Common.Net.dll を配置します。SSH を使う場合は [プラグインの配布手順](../../README.md#必要な-dll-を選ぶ) に沿って Plugins に Common.Net.SshNet.dll と SSH.NET の依存 DLL を追加します。バインドリダイレクトは [App.config](../../samples/RemoteShellDemo/App.config) を参照してください。
 
 Mock も同じ DLL に含まれます。実運用で Mock を禁止する場合は、アプリ側で許可する Protocol または Assembly と Type の組み合わせを制限してください。
 
@@ -129,7 +129,7 @@ using (var shell = await RemoteShell.OpenAsync(settings, password, token))
 - Output はコマンド終了後の行配列です。端末上の標準出力と標準エラーを含みます。RawLog は受信したテキストで、エコーや末尾のプロンプトも含みます。機密情報の記録に注意してください。エコーしない端末では StripEcho を false にしてください。
 - 対象は UTF-8、PS1 を変更できる対話型 Linux シェル、パスワード認証です。単一行で完結する信頼済みのコマンドを渡します。固定プロンプト __READY__> の再出現を完了とみなすため、終了コードや成功は判定しません。プロンプト変更、同じ文字列の出力、制御シーケンス、バックグラウンド出力、追加入力を伴う操作には向きません。応答上限は 4,194,304 文字です。
 - 実行中のタイムアウト、キャンセル、切断後は接続を破棄し再接続します。リモート処理の停止は保証されないので、更新系コマンドの再実行前は状態を確認してください。
-- [Telnet プラグイン](../Common.Net.Providers.Telnet/) が [Common.Net.Telnet](../Common.Net.Telnet/) を参照します。[SSH プラグイン](../Common.Net.Providers.Ssh/) は [Common.Net.Ssh](../Common.Net.Ssh/) の SshClient を利用します。
+- [Telnet プラグイン](../Common.Net.Providers.Telnet/) が [Common.Net.Telnet](../Common.Net.Telnet/) を参照します。[SSH プラグイン](../Common.Net.SshNet/Common.Net.Providers.Ssh/) は [Common.Net.Ssh](../Common.Net.SshNet/Common.Net.Ssh/) の SshClient を利用します。
 
 [Telnet 実装の解説](https://khf05137.github.io/tech-notes/articles/telnet-client/) / [SSH.NET](https://www.nuget.org/packages/SSH.NET/2026.0.1) / [ShellStream](https://sshnet.github.io/SSH.NET/api/Renci.SshNet.ShellStream.html)
 

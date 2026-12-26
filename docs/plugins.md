@@ -57,7 +57,7 @@ namespace Example.Device
 
 ## 外部コンポーネントを使わない構成
 
-`Protocol` は標準 Provider を直接生成します。`Assembly="Common.Net.dll"` はロード済みの本体から型を検索します。その他の DLL 名を指定した場合だけ EXE 横の `Plugins` から読み込みます。パス指定や他の Provider への自動切り替えはできません。
+`Protocol` で Telnet、FTP、Mock を選ぶと本体内の Provider を使います。SSH、SCP を選ぶと `Plugins/Common.Net.SshNet.dll` からそれぞれ `Common.Net.Providers.SshProvider`、`Common.Net.Providers.ScpProvider` を読み込みます。`Assembly="Common.Net.dll"` は本体内を検索し、ほかの DLL 名は EXE 横の `Plugins` から読み込みます。パス指定や解決失敗時の自動切り替えはできません。
 
 プラグインは同一プロセスで動作します。共通 DLL の互換性と依存バージョンの衝突を確認してください。秘密情報を受け取るため、第三者が書き換えられる場所からは読み込まないでください。配布前に、使用しない DLL やテスト用設定が残っていないことを確認します。
 

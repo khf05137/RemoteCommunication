@@ -20,7 +20,8 @@ namespace Common.Net.Providers
                 switch (settings.Protocol?.Trim().ToUpperInvariant())
                 {
                     case "SSH":
-                        provider = new SshProvider();
+                        provider = PluginLoader.Load<IRemoteShellProvider>(
+                            "Common.Net.SshNet.dll", "Common.Net.Providers.SshProvider");
                         break;
                     case "TELNET":
                         provider = new TelnetProvider();

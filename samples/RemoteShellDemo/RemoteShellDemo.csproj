@@ -9,4 +9,5 @@
     <ProjectReference Include="../../src/Common.Net.csproj" />
     <None Update="remote.xml;remote.mock.xml;remote.plugin.xml" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
+  <Import Project="../../src/Common.Net.SshNet/SshNetPlugin.targets" />
 </Project>

@@ -9,10 +9,19 @@ namespace RemoteShellTests
     [TestClass]
     public class PluginTests
     {
+        [TestMethod]
+        public async Task PluginRequiresVerifiedHostKeyBeforeConnecting()
+        {
+            var options = new RemoteSettings { Protocol = "SSH", Host = "127.0.0.1", User = "demo" };
+            var error = await Assert.ThrowsExceptionAsync<ArgumentException>(() =>
+                RemoteShell.OpenAsync(options, "example"));
+            StringAssert.Contains(error.Message, "HostKeySha256");
+        }
+
         [DataTestMethod]
         [DataRow("Telnet")]
         [DataRow("Ssh")]
-        public async Task ResolvesBuiltInProviderBeforeConnection(string protocol)
+        public async Task ResolvesProviderBeforeConnection(string protocol)
         {
             // Lack of a host must reach the provider's validation without opening a socket.
             var options = new RemoteSettings { Protocol = protocol };
@@ -21,7 +30,7 @@ namespace RemoteShellTests
             StringAssert.Contains(error.Message, "Host");
 
             options.Protocol = null;
-            options.Assembly = "Common.Net.dll";
+            options.Assembly = protocol == "Ssh" ? "Common.Net.SshNet.dll" : "Common.Net.dll";
             options.Type = "Common.Net.Providers." + protocol + "Provider";
             var explicitError = await Assert.ThrowsExceptionAsync<ArgumentException>(
                 () => RemoteShell.OpenAsync(options, "example"));
@@ -46,7 +55,7 @@ namespace RemoteShellTests
             Assert.AreEqual("Common.Net", assembly.GetName().Name);
             foreach (var type in new[] { typeof(RemoteShell), typeof(RemoteFileTransfer),
                 typeof(IRemoteShellProvider), typeof(IFileTransferProvider), typeof(TelnetProvider),
-                typeof(SshProvider), typeof(FtpProvider), typeof(ScpProvider),
+                typeof(FtpProvider),
                 typeof(MockShellProvider), typeof(MockFileTransferProvider) })
             {
                 Assert.AreSame(assembly, type.Assembly);

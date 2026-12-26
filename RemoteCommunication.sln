@@ -4,6 +4,8 @@ VisualStudioVersion = 17.0.31903.59
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Common.Net", "src\Common.Net.csproj", "{3239A681-E58D-4D29-B4B8-A2FAF6143B36}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Common.Net.SshNet", "src\Common.Net.SshNet\Common.Net.SshNet.csproj", "{CA75F2BE-A728-4F2A-8443-36E398C91A10}"
+EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "RemoteShellDemo", "samples\RemoteShellDemo\RemoteShellDemo.csproj", "{4B1F0935-E0EC-4D6A-91DB-5EDD532F1A4E}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "RemoteShell.Tests", "tests\RemoteShell.Tests\RemoteShell.Tests.csproj", "{1BCF11D7-F892-4458-8613-02011DDDEF22}"
@@ -20,6 +22,10 @@ Global
 		Release|Any CPU = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{CA75F2BE-A728-4F2A-8443-36E398C91A10}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{CA75F2BE-A728-4F2A-8443-36E398C91A10}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{CA75F2BE-A728-4F2A-8443-36E398C91A10}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{CA75F2BE-A728-4F2A-8443-36E398C91A10}.Release|Any CPU.Build.0 = Release|Any CPU
 		{4239C9E7-9DF3-44C2-B7AF-2DCDADC7CDA6}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
 		{4239C9E7-9DF3-44C2-B7AF-2DCDADC7CDA6}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{4239C9E7-9DF3-44C2-B7AF-2DCDADC7CDA6}.Release|Any CPU.ActiveCfg = Release|Any CPU

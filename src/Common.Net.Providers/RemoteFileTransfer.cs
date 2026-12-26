@@ -20,7 +20,8 @@ namespace Common.Net.Providers
                 switch (settings.Protocol?.Trim().ToUpperInvariant())
                 {
                     case "SCP":
-                        provider = new ScpProvider();
+                        provider = PluginLoader.Load<IFileTransferProvider>(
+                            "Common.Net.SshNet.dll", "Common.Net.Providers.ScpProvider");
                         break;
                     case "FTP":
                         provider = new FtpProvider();

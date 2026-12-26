@@ -27,6 +27,15 @@ namespace TransferTests
         [TestCleanup]
         public void Cleanup() => Directory.Delete(dir, true);
 
+        [TestMethod]
+        public async Task PluginRequiresVerifiedHostKeyBeforeConnecting()
+        {
+            var options = new TransferSettings { Protocol = "SCP", Host = "127.0.0.1", User = "demo" };
+            var error = await Assert.ThrowsExceptionAsync<ArgumentException>(() =>
+                RemoteFileTransfer.OpenAsync(options, "example"));
+            StringAssert.Contains(error.Message, "HostKeySha256");
+        }
+
         [DataTestMethod]
         [DataRow(0)]
         [DataRow(65537)]
@@ -49,7 +58,7 @@ namespace TransferTests
         [DataTestMethod]
         [DataRow("Ftp")]
         [DataRow("Scp")]
-        public async Task ResolvesBuiltInProviderBeforeConnection(string protocol)
+        public async Task ResolvesProviderBeforeConnection(string protocol)
         {
             // Lack of a host must reach the provider's validation without opening a socket.
             var options = new TransferSettings { Protocol = protocol };
@@ -58,7 +67,7 @@ namespace TransferTests
             StringAssert.Contains(error.Message, "Host");
 
             options.Protocol = null;
-            options.Assembly = "Common.Net.dll";
+            options.Assembly = protocol == "Scp" ? "Common.Net.SshNet.dll" : "Common.Net.dll";
             options.Type = "Common.Net.Providers." + protocol + "Provider";
             var explicitError = await Assert.ThrowsExceptionAsync<ArgumentException>(
                 () => RemoteFileTransfer.OpenAsync(options, "example"));

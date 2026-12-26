@@ -4,7 +4,7 @@
 
 ## 標準の通信プラグイン
 
-.NET Framework 4.8 のビルドで解決した実行時パッケージを示します。Common.Net.dll は SSH と SCP のために SSH.NET を参照します。プロバイダーは [独自実装に差し替え](docs/plugins.md) できます。
+.NET Framework 4.8 のビルドで解決した実行時パッケージを示します。Common.Net.dll に外部パッケージ参照はありません。以下の依存パッケージは SSH・SCP 用の Common.Net.SshNet.dll を使うときに必要です。プロバイダーは [独自実装に差し替え](docs/plugins.md) できます。
 
 | パッケージ | バージョン | 使用するクライアント | ライセンス |
 |---|---|---|---|

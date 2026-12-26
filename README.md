@@ -7,6 +7,29 @@ C# でリモート機器に接続するためのプラグイン式ライブラ�
 | Linux シェルでコマンドを順に実行 | [RemoteShell](src/Common.Net.Providers/Shell.md) | Telnet、SSH、Mock | [コンソールデモ](samples/RemoteShellDemo/) |
 | ファイルを 1 件ずつ送受信 | [RemoteFileTransfer](src/Common.Net.Providers/FileTransfer.md) | FTP、SCP、Mock | [put / get](samples/RemoteFileTransferDemo/) |
 
+## 必要な DLL を選ぶ
+
+| 機能 | アセンブリ | 配置先 |
+|---|---|---|
+| Telnet、FTP、Mock、共通 API | [Common.Net.dll](src/Common.Net.csproj) | EXE と同じ場所 |
+| SSH、SCP | [Common.Net.SshNet.dll](src/Common.Net.SshNet/Common.Net.SshNet.csproj) と SSH.NET の依存 DLL | EXE 横の `Plugins` |
+
+本体には外部パッケージの参照がありません。Telnet、FTP、Mock だけを使う場合は `dotnet build src/Common.Net.csproj -c Release` でビルドし、`src/bin/Release/net48/Common.Net.dll` を配布します。
+
+Provider 経由で SSH・SCP を追加するときもアプリの参照は本体だけです。以下はリポジトリ直下からアプリの出力先にプラグインを追加する例です。
+
+```powershell
+dotnet build src/Common.Net.SshNet/Common.Net.SshNet.csproj -c Release
+$app = '.\samples\RemoteShellDemo\bin\Release\net48'
+$plugins = Join-Path $app 'Plugins'
+New-Item -ItemType Directory -Path $plugins -Force | Out-Null
+Get-ChildItem 'src/Common.Net.SshNet/bin/Release/net48' -Filter '*.dll' |
+    Where-Object { $_.Name -ne 'Common.Net.dll' } |
+    Copy-Item -Destination $plugins
+```
+
+`Common.Net.dll` は EXE 横のものを共用します。デモと結合テストでは [SshNetPlugin.targets](src/Common.Net.SshNet/SshNetPlugin.targets) がコピーを行います。既存アプリでは [バインドリダイレクトの例](samples/RemoteShellDemo/App.config) も確認してください。
+
 ## まず実機なしで試す
 
 Windows、Visual Studio 2022、.NET Framework 4.8 Developer Pack を想定しています。C# 7.3 対応です。[RemoteCommunication.sln](RemoteCommunication.sln) を開いて NuGet パッケージを復元し、Release でビルドします。以下はリポジトリ直下で実行する PowerShell の例です。最初のビルドには NuGet へのアクセス、または復元済みのパッケージが必要です。
@@ -42,14 +65,14 @@ Copy-Item "$demo\transfer.mock.xml" "$work\config.xml"
 
 ## クライアントを直接使う
 
-[Common.Net.csproj](src/Common.Net.csproj) を参照し、`using Common.Net;` で各クライアントを直接利用できます。設定ファイルは不要です。
+Telnet・FTP は [Common.Net.csproj](src/Common.Net.csproj) を参照します。SshClient・ScpClient を直接呼ぶ場合は [Common.Net.SshNet.csproj](src/Common.Net.SshNet/Common.Net.SshNet.csproj) も参照し、アプリの通常のビルド出力を配布します。どちらも `using Common.Net;` で利用でき、XML は不要です。
 
 | クラス | ソースフォルダー | 実装 |
 |---|---|---|
 | TelnetClient、TelnetPromptSession | [Common.Net.Telnet](src/Common.Net.Telnet/) | .NET Framework のみ |
-| SshClient | [Common.Net.Ssh](src/Common.Net.Ssh/) | SSH.NET |
+| SshClient | [Common.Net.Ssh](src/Common.Net.SshNet/Common.Net.Ssh/) | SSH.NET |
 | FtpClient | [Common.Net.Ftp](src/Common.Net.Ftp/) | FtpWebRequest |
-| ScpClient | [Common.Net.Scp](src/Common.Net.Scp/) | SSH.NET |
+| ScpClient | [Common.Net.Scp](src/Common.Net.SshNet/Common.Net.Scp/) | SSH.NET |
 
 以下の各ブロックは独立した例です。接続情報は呼び出し側で用意します。SSH と SCP の `hostKeySha256` には信頼できる経路で確認したサーバーのホスト鍵指紋を渡してください。Telnet と FTP は隔離した検証環境向けです。
 
@@ -86,27 +109,28 @@ using (var scp = await ScpClient.OpenAsync(host, user, password, hostKeySha256))
 
 FTP は既定で接続を再利用します。無効化する場合は `OpenAsync` に `keepAlive: false` を指定します。転送先ディレクトリは事前に作成してください。SSH.NET も直接使う場合は `Common.Net.SshClient` のように完全修飾すると同名の型を区別できます。
 
-以前の分割版から移行する場合は、アプリと独自プラグインの参照を `Common.Net.csproj` に切り替えて再ビルドし、新しい出力先に配布してください。
+統合版から移行するときは本体を更新し、SSH・SCP を直接使っていたアプリは参照を追加して再ビルドしてください。
 
 ## 設定で通信方式を切り替える
 
-ライブラリは [Common.Net.csproj](src/Common.Net.csproj) の 1 プロジェクトです。ソースフォルダーは通信方式ごとに分かれています。
+アプリからは [Common.Net.csproj](src/Common.Net.csproj) を参照します。プロジェクトを分けても名前空間は共通です。
 
 | 名前空間 | 主な型 |
 |---|---|
 | `Common.Net` | TelnetClient、SshClient、FtpClient、ScpClient |
 | `Common.Net.Providers` | RemoteShell、RemoteFileTransfer、設定とインターフェース、標準 Provider、Mock |
 
-`Protocol` 指定は従来どおりです。`Assembly` と `Type` で標準 Provider を選ぶ場合は、DLL 名を `Common.Net.dll`、型名を `Common.Net.Providers.クラス名` に更新してください。例えば次の指定で FTP を選択します。
+`Protocol="SSH"` と `Protocol="SCP"` は `Plugins/Common.Net.SshNet.dll` を読み込みます。Telnet・FTP・Mock は本体で処理します。プラグインが見つからない場合は選択時に FileNotFoundException となります。
 
 ```xml
-<Transfer Assembly="Common.Net.dll" Type="Common.Net.Providers.FtpProvider">
-  <Host>ftp.example.com</Host>
+<Transfer Assembly="Common.Net.SshNet.dll" Type="Common.Net.Providers.ScpProvider">
+  <Host>ssh.example.com</Host>
   <User>demo</User>
+  <HostKeySha256>SHA256:REPLACE_WITH_VERIFIED_HOST_KEY</HostKeySha256>
 </Transfer>
 ```
 
-EXE と同じ場所に `Common.Net.dll` と SSH.NET を含む依存 DLL を配布します。標準 Provider と Mock は内蔵しているため、`Plugins` フォルダーは [独自の外部 DLL](docs/plugins.md) を追加するときだけ使います。設定例は [シェル用 XML](samples/RemoteShellDemo/remote.plugin.xml) と [転送用 XML](samples/RemoteFileTransferDemo/transfer.mock.xml) を参照してください。
+`Assembly` と `Type` で指定する場合は、SSH・SCP のみ旧版の `Assembly="Common.Net.dll"` を `Assembly="Common.Net.SshNet.dll"` に変更します。型名は同じです。[シェルの設定一覧](src/Common.Net.Providers/Shell.md) と [転送の設定一覧](src/Common.Net.Providers/FileTransfer.md) も参照してください。
 
 
 ```csharp
