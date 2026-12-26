@@ -4,12 +4,11 @@
 
 ## 標準の通信プラグイン
 
-.NET Framework 4.8 のビルドで解決した実行時パッケージを示します。Telnet と Mock の実装、ローダー、共通型には外部の通信用 NuGet パッケージは不要です。プロバイダーは [独自実装に差し替え](docs/plugins.md) できます。
+.NET Framework 4.8 のビルドで解決した実行時パッケージを示します。Telnet、FTP と Mock の実装、ローダー、共通型には外部の通信用 NuGet パッケージは不要です。プロバイダーは [独自実装に差し替え](docs/plugins.md) できます。
 
 | パッケージ | バージョン | 使用するプラグイン | ライセンス |
 |---|---|---|---|
 | [BouncyCastle.Cryptography](https://www.nuget.org/packages/BouncyCastle.Cryptography/2.7.0) | 2.7.0 | RemoteFileTransfer.Scp, RemoteShell.Ssh | MIT |
-| [FluentFTP](https://www.nuget.org/packages/FluentFTP/55.1.0) | 55.1.0 | RemoteFileTransfer.Ftp | MIT |
 | [Microsoft.Bcl.AsyncInterfaces](https://www.nuget.org/packages/Microsoft.Bcl.AsyncInterfaces/8.0.0) | 8.0.0 | RemoteFileTransfer.Scp, RemoteShell.Ssh | MIT |
 | [Microsoft.Bcl.Cryptography](https://www.nuget.org/packages/Microsoft.Bcl.Cryptography/10.0.15) | 10.0.15 | RemoteFileTransfer.Scp, RemoteShell.Ssh | MIT |
 | [Microsoft.Extensions.DependencyInjection.Abstractions](https://www.nuget.org/packages/Microsoft.Extensions.DependencyInjection.Abstractions/8.0.2) | 8.0.2 | RemoteFileTransfer.Scp, RemoteShell.Ssh | MIT |
@@ -53,16 +52,6 @@
 > LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 > OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 > SOFTWARE.
-
-### FluentFTP
-
-> Copyright (c) 2015 Robin Rodricks and FluentFTP Contributors
-> 
-> Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
-> 
-> The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
-> 
-> THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 ### BouncyCastle.Cryptography
 

@@ -18,9 +18,9 @@ using (var transfer = await RemoteFileTransfer.OpenAsync(settings, password))
 
 引数はどちらも「転送元、転送先」の順です。両方ともファイル名まで指定します。リモートパスには / を使います。ディレクトリ作成、一覧、再帰転送は含みません。必要なら先に RemoteShell でディレクトリを用意します。シェルの cd は別接続に引き継がれません。FTP のルートはサーバー設定により SSH で見えるルートと異なる場合があります。
 
-- 同じ接続で複数回転送できます。処理は接続ごとに直列化します。
+- 同じ IFileTransfer で複数回転送できます。インスタンスごとに処理を直列化します。
 - 同名ファイルは上書き対象です。ダウンロードは保存先と同じディレクトリに一時保存し、成功後に置換します。アップロードは FTP / SCP で直接書き込むので、中断時にはリモートに不完全なファイルが残る場合があります。
-- 各メソッドの最後に CancellationToken を渡せます。TimeoutMs の既定値は 30000 で、接続や通信の待ち時間に適用します。転送全体の期限には CancellationTokenSource.CancelAfter を利用します。SCP は同期 API をワーカースレッドで実行し、中断要求時に接続を閉じます。中断後は接続を作り直してください。
+- 各メソッドの最後に CancellationToken を渡せます。TimeoutMs の既定値は 30000 で、接続や通信の待ち時間に適用します。FTP ではログイン確認と各転送にそれぞれ TimeoutMs の上限を適用します。複数の処理を通した期限には CancellationTokenSource.CancelAfter を利用します。SCP は同期 API をワーカースレッドで実行し、中断要求時に接続を閉じます。中断後は接続を作り直してください。
 
 ## XML の設定
 
@@ -37,11 +37,13 @@ using (var transfer = await RemoteFileTransfer.OpenAsync(settings, password))
 </Transfer>
 ```
 
-- FTP は [FluentFTP](https://github.com/robinrodricks/FluentFTP/wiki/File-Transfer) でバイナリ、パッシブモード（AutoPassive）を使用します。平文通信なので隔離された検証環境で使います。
-- SCP は [SSH.NET の ScpClient](https://sshnet.github.io/SSH.NET/api/Renci.SshNet.ScpClient.html) を使います。接続先で SCP プロトコルが必要です。SFTP 専用のサーバーは対象外です。HostKeySha256 は管理者など信頼できる経路で確認したサーバーのホスト鍵指紋に置換します。不一致時は接続を拒否します。
+- FTP は .NET Framework 4.8 標準の [System.Net.FtpWebRequest](https://learn.microsoft.com/ja-jp/dotnet/api/system.net.ftpwebrequest?view=netframework-4.8) でバイナリ・パッシブ転送します。外部 FTP パッケージは不要です。OpenAsync は PWD でログインを確認し、転送ごとに直接接続します。先頭が / のパスは FTP ルート基準、それ以外はログイン先基準です。平文通信なので隔離された検証環境で使います。
+- SCP は [SSH.NET の Renci.SshNet.ScpClient](https://sshnet.github.io/SSH.NET/api/Renci.SshNet.ScpClient.html) を使います。接続先で SCP プロトコルが必要です。SFTP 専用のサーバーは対象外です。HostKeySha256 は管理者など信頼できる経路で確認したサーバーのホスト鍵指紋に置換します。不一致時は接続を拒否します。
 - パスワードは OpenAsync の引数です。デモは環境変数 REMOTE_PASSWORD から取得します。Mock では不要です。
 
 ## プラグイン指定と配布
+
+旧版から更新する場合は、空の出力先にビルドし、配布先の Plugins に旧 FTP 用の FluentFTP.dll が残っていないことを確認してください。
 
 Protocol の代わりに Assembly と Type の両方を指定できます。併記や解決失敗は例外になります。
 

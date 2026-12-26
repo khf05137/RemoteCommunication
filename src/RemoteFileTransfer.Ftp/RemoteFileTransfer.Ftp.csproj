@@ -6,6 +6,5 @@
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="../RemoteFileTransfer.Abstractions/RemoteFileTransfer.Abstractions.csproj" />
-    <PackageReference Include="FluentFTP" Version="55.1.0" />
   </ItemGroup>
 </Project>

@@ -66,6 +66,14 @@ using (var files = await RemoteFileTransfer.OpenAsync(transferSettings, password
 - SSH と SCP はサーバーのホスト鍵指紋を確認して設定します。Telnet と FTP は平文通信のため、隔離した検証環境に限定してください。
 - 実行するコードを選択できる設定ファイルと Plugins は、信頼できる管理者のみが変更できる場所に置いてください。
 
+## 通信ライブラリ
+
+| 通信方式 | 標準プラグインの実装 |
+|---|---|
+| Telnet | 同梱の TelnetClient |
+| SSH / SCP | SSH.NET（Renci.SshNet.SshClient / ScpClient） |
+| FTP | .NET Framework 4.8 標準の System.Net.FtpWebRequest（パッシブ・バイナリ） |
+
 ## プラグインとテスト
 
 [独自プラグインの作り方](docs/plugins.md) では、別のライブラリを使った実装への差し替えと、新しい通信機能を追加する場合の構成を説明しています。
