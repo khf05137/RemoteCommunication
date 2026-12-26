@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
-using KnowledgeCommunication;
+using Common.Net.Providers;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using Moq;
 using RemoteShellDemo;

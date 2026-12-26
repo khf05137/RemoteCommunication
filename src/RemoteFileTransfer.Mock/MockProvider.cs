@@ -2,11 +2,10 @@ using System;
 using System.IO;
 using System.Threading;
 using System.Threading.Tasks;
-using KnowledgeCommunication;
 
-namespace RemoteFileTransfer.Mock
+namespace Common.Net.Providers.Mock
 {
-    public sealed class MockProvider : IFileTransferProvider
+    public sealed class MockFileTransferProvider : IFileTransferProvider
     {
         public Task<IFileTransfer> OpenAsync(TransferSettings s, string password, CancellationToken token)
         {

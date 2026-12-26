@@ -1,3 +1,3 @@
-<Remote Assembly="RemoteShell.Mock.dll" Type="RemoteShell.Mock.MockProvider">
+<Remote Assembly="RemoteShell.Mock.dll" Type="Common.Net.Providers.Mock.MockShellProvider">
   <DataSource>remote.mock.xml</DataSource>
 </Remote>

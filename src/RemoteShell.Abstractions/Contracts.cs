@@ -5,7 +5,7 @@ using System.Threading.Tasks;
 using System.Xml;
 using System.Xml.Serialization;
 
-namespace KnowledgeCommunication
+namespace Common.Net.Providers
 {
     public interface IRemoteShell : IDisposable
     {

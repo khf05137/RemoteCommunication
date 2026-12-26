@@ -1,9 +1,8 @@
 using System.Threading;
 using System.Threading.Tasks;
 using Common.Net;
-using KnowledgeCommunication;
 
-namespace RemoteShell.Ssh
+namespace Common.Net.Providers.Shell
 {
     public sealed class SshProvider : IRemoteShellProvider
     {

@@ -4,11 +4,10 @@ using System.Threading;
 using System.Threading.Tasks;
 
 using System.IO;
-using KnowledgeCommunication;
 
-namespace RemoteShell.Mock
+namespace Common.Net.Providers.Mock
 {
-    public sealed class MockProvider : IRemoteShellProvider
+    public sealed class MockShellProvider : IRemoteShellProvider
     {
         public Task<IRemoteShell> OpenAsync(RemoteSettings settings, string password, CancellationToken token)
         {

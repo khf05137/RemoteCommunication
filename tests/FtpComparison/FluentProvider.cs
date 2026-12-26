@@ -3,7 +3,7 @@ using System.IO;
 using System.Threading;
 using System.Threading.Tasks;
 using FluentFTP;
-using KnowledgeCommunication;
+using Common.Net.Providers;
 
 namespace Comparison
 {

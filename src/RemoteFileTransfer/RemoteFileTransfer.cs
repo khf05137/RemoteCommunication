@@ -2,7 +2,7 @@ using System;
 using System.Threading;
 using System.Threading.Tasks;
 
-namespace KnowledgeCommunication
+namespace Common.Net.Providers
 {
     public static partial class RemoteFileTransfer
     {
@@ -18,16 +18,22 @@ namespace KnowledgeCommunication
             var type = settings.Type;
             if (file == null && type == null)
             {
-                string name;
                 switch (settings.Protocol?.Trim().ToUpperInvariant())
                 {
-                    case "SCP": name = "Scp"; break;
-                    case "FTP": name = "Ftp"; break;
-                    case "MOCK": name = "Mock"; break;
+                    case "SCP":
+                        file = "RemoteFileTransfer.Scp.dll";
+                        type = "Common.Net.Providers.FileTransfer.ScpProvider";
+                        break;
+                    case "FTP":
+                        file = "RemoteFileTransfer.Ftp.dll";
+                        type = "Common.Net.Providers.FileTransfer.FtpProvider";
+                        break;
+                    case "MOCK":
+                        file = "RemoteFileTransfer.Mock.dll";
+                        type = "Common.Net.Providers.Mock.MockFileTransferProvider";
+                        break;
                     default: throw new ArgumentException("Specify Protocol or both Assembly and Type.");
                 }
-                file = "RemoteFileTransfer." + name + ".dll";
-                type = "RemoteFileTransfer." + name + "." + name + "Provider";
             }
             else if (!string.IsNullOrWhiteSpace(settings.Protocol))
                 throw new ArgumentException("Do not combine Protocol with Assembly and Type.");

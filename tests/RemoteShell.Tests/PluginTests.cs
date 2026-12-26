@@ -2,7 +2,7 @@ using System;
 using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
-using KnowledgeCommunication;
+using Common.Net.Providers;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
 namespace RemoteShellTests
@@ -10,6 +10,25 @@ namespace RemoteShellTests
     [TestClass]
     public class PluginTests
     {
+        [DataTestMethod]
+        [DataRow("Telnet")]
+        [DataRow("Ssh")]
+        public async Task ResolvesBuiltInProviderBeforeConnection(string protocol)
+        {
+            // Lack of a host must reach the provider's validation without opening a socket.
+            var options = new RemoteSettings { Protocol = protocol };
+            var error = await Assert.ThrowsExceptionAsync<ArgumentException>(
+                () => RemoteShell.OpenAsync(options, "example"));
+            StringAssert.Contains(error.Message, "Host");
+
+            options.Protocol = null;
+            options.Assembly = "RemoteShell." + protocol + ".dll";
+            options.Type = "Common.Net.Providers.Shell." + protocol + "Provider";
+            var explicitError = await Assert.ThrowsExceptionAsync<ArgumentException>(
+                () => RemoteShell.OpenAsync(options, "example"));
+            Assert.AreEqual(error.Message, explicitError.Message);
+        }
+
         [TestMethod]
         public async Task ExplicitProviderLoadsRepliesRelativeToXml()
         {
@@ -38,7 +57,7 @@ namespace RemoteShellTests
         [DataRow((string)null)]
         public async Task RejectsInvalidPluginName(string file)
         {
-            var s = new RemoteSettings { Assembly = file, Type = "RemoteShell.Mock.MockProvider" };
+            var s = new RemoteSettings { Assembly = file, Type = "Common.Net.Providers.Mock.MockShellProvider" };
             await Assert.ThrowsExceptionAsync<ArgumentException>(() => RemoteShell.OpenAsync(s, null));
         }
 

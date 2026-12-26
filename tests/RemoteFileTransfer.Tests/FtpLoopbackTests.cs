@@ -4,7 +4,7 @@ using System.Net;
 using System.Net.Sockets;
 using System.Text;
 using System.Threading.Tasks;
-using KnowledgeCommunication;
+using Common.Net.Providers;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
 namespace TransferTests

@@ -1,10 +1,9 @@
 using System;
 using System.Threading;
 using System.Threading.Tasks;
-using KnowledgeCommunication;
 using Common.Net;
 
-namespace RemoteShell.Telnet
+namespace Common.Net.Providers.Shell
 {
     public sealed class TelnetProvider : ShellProviderBase
     {

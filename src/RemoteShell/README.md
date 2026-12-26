@@ -11,12 +11,12 @@ Visual Studio 2022 でルートの RemoteCommunication.sln を開き、NuGet を
 
 | Protocol | Assembly | Type |
 |---|---|---|
-| SSH | RemoteShell.Ssh.dll | RemoteShell.Ssh.SshProvider |
-| Telnet | RemoteShell.Telnet.dll | RemoteShell.Telnet.TelnetProvider |
-| Mock | RemoteShell.Mock.dll | RemoteShell.Mock.MockProvider |
+| SSH | RemoteShell.Ssh.dll | Common.Net.Providers.Shell.SshProvider |
+| Telnet | RemoteShell.Telnet.dll | Common.Net.Providers.Shell.TelnetProvider |
+| Mock | RemoteShell.Mock.dll | Common.Net.Providers.Mock.MockShellProvider |
 
 ```xml
-<Remote Assembly="RemoteShell.Ssh.dll" Type="RemoteShell.Ssh.SshProvider">
+<Remote Assembly="RemoteShell.Ssh.dll" Type="Common.Net.Providers.Shell.SshProvider">
   <Host>127.0.0.1</Host>
   <Port>22</Port>
   <User>testuser</User>
@@ -29,7 +29,7 @@ Port を指定すると SshPort / TelnetPort より優先します。認証情�
 [デモ用設定](../../samples/RemoteShellDemo/remote.plugin.xml) は次の XML です。DataSource は設定 XML からの相対パスで、[応答ファイル](../../samples/RemoteShellDemo/remote.mock.xml) の Reply 要素を読みます。設定に直接 Reply を書く場合は DataSource を省略します。
 
 ```xml
-<Remote Assembly="RemoteShell.Mock.dll" Type="RemoteShell.Mock.MockProvider">
+<Remote Assembly="RemoteShell.Mock.dll" Type="Common.Net.Providers.Mock.MockShellProvider">
   <DataSource>remote.mock.xml</DataSource>
 </Remote>
 ```
@@ -55,7 +55,7 @@ $dir = '.\\samples\\RemoteShellDemo\\bin\\Release\\net48'
 
 [RemoteShell.Abstractions](../RemoteShell.Abstractions/Contracts.cs) を参照するクラスライブラリを作り、引数なしの public コンストラクターを持つ public クラスに IRemoteShellProvider を実装します。OpenAsync は接続済みの IRemoteShell を返します。接続途中の失敗時はプロバイダーがリソースを解放し、成功後は呼び出し側がセッションを Dispose します。独自の XML 要素は RemoteSettings.Options から取得できます。
 
-例として [MockProvider](../RemoteShell.Mock/MockProvider.cs) を参照してください。共通インターフェースを維持する限り、追加の DLL と依存 DLL を Plugins に配置し、Assembly と Type を変更してアプリを再起動すれば利用できます。ロード済みの DLL の実行中の置換には対応しません。
+例として [MockShellProvider](../RemoteShell.Mock/MockProvider.cs) を参照してください。共通インターフェースを維持する限り、追加の DLL と依存 DLL を Plugins に配置し、Assembly と Type を変更してアプリを再起動すれば利用できます。ロード済みの DLL の実行中の置換には対応しません。
 
 ## OpenAsync から実通信なしで動かす
 
@@ -115,7 +115,7 @@ try { & .\samples\RemoteShellDemo\bin\Release\net48\RemoteShellDemo.exe } finall
 ## 呼び出し例（C#）
 
 ```csharp
-using KnowledgeCommunication;
+using Common.Net.Providers;
 
 // async メソッド内
 var settings = RemoteSettings.Load(path);

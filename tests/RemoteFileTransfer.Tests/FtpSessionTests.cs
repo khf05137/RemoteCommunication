@@ -3,7 +3,7 @@ using System.IO;
 using System.Linq;
 using System.Net;
 using System.Threading.Tasks;
-using KnowledgeCommunication;
+using Common.Net.Providers;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using Server = global::Program.LoopbackServer;
 

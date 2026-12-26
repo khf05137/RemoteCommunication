@@ -86,14 +86,23 @@ using (var scp = await ScpClient.OpenAsync(host, user, password, hostKeySha256))
 
 FTP は既定で接続を再利用します。無効化する場合は `OpenAsync` に `keepAlive: false` を指定します。転送先ディレクトリは事前に作成してください。SSH.NET も直接使う場合は `Common.Net.SshClient` のように完全修飾すると同名の型を区別できます。
 
-旧 Telnet を直接参照していたアプリは `using KnowledgeCommunication.Telnet;` を `using Common.Net;` に変更し、再ビルドしてください。Provider の DLL 名と完全修飾型名は維持しています。既存 XML はそのまま使えます。配布時は [シェル](src/RemoteShell/) と [ファイル転送](src/RemoteFileTransfer/) の依存 DLL も更新してください。
+旧 Telnet を直接参照していたアプリは `using KnowledgeCommunication.Telnet;` を `using Common.Net;` に変更し、再ビルドしてください。Provider を利用するアプリと独自プラグインは `using KnowledgeCommunication;` を `using Common.Net.Providers;` に変更して再ビルドしてください。配布時は [シェル](src/RemoteShell/) と [ファイル転送](src/RemoteFileTransfer/) の依存 DLL も更新してください。
 
 ## 設定で通信方式を切り替える
 
-既存アプリは必要な機能のプロジェクトを参照します。名前空間は `KnowledgeCommunication` です。プラグイン DLL は EXE 横の `Plugins` に配置します。
+| 名前空間 | 主な型 |
+|---|---|
+| `Common.Net.Providers` | RemoteShell、RemoteFileTransfer、設定、共通インターフェース、基底クラス |
+| `Common.Net.Providers.Shell` | TelnetProvider、SshProvider |
+| `Common.Net.Providers.FileTransfer` | FtpProvider、ScpProvider |
+| `Common.Net.Providers.Mock` | MockShellProvider、MockFileTransferProvider |
+
+`Protocol` 指定は変更不要です。`Assembly` と `Type` を直接指定している場合、標準プラグインの DLL 名は従来どおりで、`Type` を新しい完全修飾名に変更します。例は [シェル用 XML](samples/RemoteShellDemo/remote.plugin.xml) と [転送用 XML](samples/RemoteFileTransferDemo/transfer.mock.xml) を参照してください。
+
+既存アプリは必要な機能のプロジェクトを参照します。名前空間は `Common.Net.Providers` です。プラグイン DLL は EXE 横の `Plugins` に配置します。
 
 ```csharp
-using KnowledgeCommunication;
+using Common.Net.Providers;
 
 // async メソッド内。password は呼び出し元で取得する
 var shellSettings = RemoteSettings.Load("remote.xml");

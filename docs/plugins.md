@@ -18,7 +18,7 @@
 using System;
 using System.Threading;
 using System.Threading.Tasks;
-using KnowledgeCommunication;
+using Common.Net.Providers;
 
 namespace Example.Device
 {
@@ -53,7 +53,7 @@ namespace Example.Device
 
 アプリから `await shell.ExecuteAsync("status")` を呼ぶと Output の先頭が `ready` になります。標準デモのコマンドは cd、pwd、ls なので、例の動作確認には status を呼ぶアプリを使います。
 
-実機用にする場合は OpenAsync で接続し、Session が接続を保持します。初期化途中の失敗はプロバイダー、接続成功後の破棄は呼び出し側が担当します。独自の XML 要素は settings.Options で受け取れます。ファイル転送を置き換える場合は [MockProvider](../src/RemoteFileTransfer.Mock/MockProvider.cs) が小さな実装例です。
+実機用にする場合は OpenAsync で接続し、Session が接続を保持します。初期化途中の失敗はプロバイダー、接続成功後の破棄は呼び出し側が担当します。独自の XML 要素は settings.Options で受け取れます。ファイル転送を置き換える場合は [MockFileTransferProvider](../src/RemoteFileTransfer.Mock/MockProvider.cs) が小さな実装例です。
 
 ## 外部コンポーネントを使わない構成
 

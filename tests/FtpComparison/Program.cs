@@ -5,7 +5,7 @@ using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using Comparison;
-using KnowledgeCommunication;
+using Common.Net.Providers;
 
 partial class Program
 {
@@ -54,7 +54,7 @@ partial class Program
         using (var server = new LoopbackServer(payload))
         {
             IFileTransferProvider provider;
-            if (name == "baseline") provider = new RemoteFileTransfer.Ftp.FtpProvider();
+            if (name == "baseline") provider = new Common.Net.Providers.FileTransfer.FtpProvider();
             else if (name == "pooled") provider = new PooledProvider();
             else provider = new FluentProvider(name == "openWrite");
             string result;

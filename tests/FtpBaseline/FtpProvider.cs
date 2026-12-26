@@ -3,9 +3,8 @@ using System.IO;
 using System.Net;
 using System.Threading;
 using System.Threading.Tasks;
-using KnowledgeCommunication;
 
-namespace RemoteFileTransfer.Ftp
+namespace Common.Net.Providers.FileTransfer
 {
     public sealed class FtpProvider : IFileTransferProvider
     {

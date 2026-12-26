@@ -2,7 +2,7 @@ using System;
 using System.Threading;
 using System.Threading.Tasks;
 
-namespace KnowledgeCommunication
+namespace Common.Net.Providers
 {
     public abstract class ShellProviderBase : IRemoteShellProvider
     {

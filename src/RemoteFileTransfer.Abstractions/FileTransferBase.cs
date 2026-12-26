@@ -2,7 +2,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using Common.Net;
 
-namespace KnowledgeCommunication
+namespace Common.Net.Providers
 {
     public abstract class FileTransferBase : FileTransferClient, IFileTransfer { }
 

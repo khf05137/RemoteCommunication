@@ -1,9 +1,8 @@
 using System.Threading;
 using System.Threading.Tasks;
-using KnowledgeCommunication;
 using Common.Net;
 
-namespace RemoteFileTransfer.Scp
+namespace Common.Net.Providers.FileTransfer
 {
     public sealed class ScpProvider : IFileTransferProvider
     {

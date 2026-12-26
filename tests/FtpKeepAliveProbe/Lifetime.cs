@@ -2,7 +2,7 @@ using System;
 using System.IO;
 using System.Net;
 using System.Threading.Tasks;
-using KnowledgeCommunication;
+using Common.Net.Providers;
 
 partial class Program
 {

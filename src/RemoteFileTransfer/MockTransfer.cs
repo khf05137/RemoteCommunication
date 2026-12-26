@@ -1,7 +1,7 @@
 using System;
 using System.Threading;
 
-namespace KnowledgeCommunication
+namespace Common.Net.Providers
 {
     public static partial class RemoteFileTransfer
     {

@@ -5,7 +5,7 @@
 ## 既存ディレクトリへの転送
 
 ```csharp
-using KnowledgeCommunication;
+using Common.Net.Providers;
 
 // async メソッド内
 var settings = TransferSettings.Load("transfer.xml");
@@ -60,12 +60,12 @@ Protocol の代わりに Assembly と Type の両方を指定できます。併�
 
 | Protocol | Assembly | Type |
 |---|---|---|
-| FTP | RemoteFileTransfer.Ftp.dll | RemoteFileTransfer.Ftp.FtpProvider |
-| SCP | RemoteFileTransfer.Scp.dll | RemoteFileTransfer.Scp.ScpProvider |
-| Mock | RemoteFileTransfer.Mock.dll | RemoteFileTransfer.Mock.MockProvider |
+| FTP | RemoteFileTransfer.Ftp.dll | Common.Net.Providers.FileTransfer.FtpProvider |
+| SCP | RemoteFileTransfer.Scp.dll | Common.Net.Providers.FileTransfer.ScpProvider |
+| Mock | RemoteFileTransfer.Mock.dll | Common.Net.Providers.Mock.MockFileTransferProvider |
 
 ```xml
-<Transfer Assembly="RemoteFileTransfer.Mock.dll" Type="RemoteFileTransfer.Mock.MockProvider">
+<Transfer Assembly="RemoteFileTransfer.Mock.dll" Type="Common.Net.Providers.Mock.MockFileTransferProvider">
   <MockRoot>mock-root</MockRoot>
 </Transfer>
 ```

@@ -1,7 +1,7 @@
 using System;
 using System.IO;
 using System.Threading.Tasks;
-using KnowledgeCommunication;
+using Common.Net.Providers;
 
 class Program
 {

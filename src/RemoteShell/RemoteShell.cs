@@ -2,7 +2,7 @@ using System;
 using System.Threading;
 using System.Threading.Tasks;
 
-namespace KnowledgeCommunication
+namespace Common.Net.Providers
 {
     public static partial class RemoteShell
     {
@@ -18,16 +18,22 @@ namespace KnowledgeCommunication
             var type = settings.Type;
             if (file == null && type == null)
             {
-                string name;
                 switch (settings.Protocol?.Trim().ToUpperInvariant())
                 {
-                    case "SSH": name = "Ssh"; break;
-                    case "TELNET": name = "Telnet"; break;
-                    case "MOCK": name = "Mock"; break;
+                    case "SSH":
+                        file = "RemoteShell.Ssh.dll";
+                        type = "Common.Net.Providers.Shell.SshProvider";
+                        break;
+                    case "TELNET":
+                        file = "RemoteShell.Telnet.dll";
+                        type = "Common.Net.Providers.Shell.TelnetProvider";
+                        break;
+                    case "MOCK":
+                        file = "RemoteShell.Mock.dll";
+                        type = "Common.Net.Providers.Mock.MockShellProvider";
+                        break;
                     default: throw new ArgumentException("Specify Protocol or both Assembly and Type.");
                 }
-                file = "RemoteShell." + name + ".dll";
-                type = "RemoteShell." + name + "." + name + "Provider";
             }
             else if (!string.IsNullOrWhiteSpace(settings.Protocol))
                 throw new ArgumentException("Do not combine Protocol with Assembly and Type.");

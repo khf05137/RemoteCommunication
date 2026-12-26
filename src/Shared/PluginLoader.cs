@@ -2,7 +2,7 @@ using System;
 using System.IO;
 using System.Reflection;
 
-namespace KnowledgeCommunication
+namespace Common.Net.Providers
 {
     internal static class PluginLoader
     {

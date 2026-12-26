@@ -2,7 +2,7 @@ using System;
 using System.IO;
 using System.Threading;
 using System.Threading.Tasks;
-using KnowledgeCommunication;
+using Common.Net.Providers;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using Moq;
 
@@ -44,6 +44,25 @@ namespace TransferTests
                 await client.DownloadAsync("/日本語 test.bin", local);
             }
             CollectionAssert.AreEqual(data, File.ReadAllBytes(local));
+        }
+
+        [DataTestMethod]
+        [DataRow("Ftp")]
+        [DataRow("Scp")]
+        public async Task ResolvesBuiltInProviderBeforeConnection(string protocol)
+        {
+            // Lack of a host must reach the provider's validation without opening a socket.
+            var options = new TransferSettings { Protocol = protocol };
+            var error = await Assert.ThrowsExceptionAsync<ArgumentException>(
+                () => RemoteFileTransfer.OpenAsync(options, "example"));
+            StringAssert.Contains(error.Message, "Host");
+
+            options.Protocol = null;
+            options.Assembly = "RemoteFileTransfer." + protocol + ".dll";
+            options.Type = "Common.Net.Providers.FileTransfer." + protocol + "Provider";
+            var explicitError = await Assert.ThrowsExceptionAsync<ArgumentException>(
+                () => RemoteFileTransfer.OpenAsync(options, "example"));
+            Assert.AreEqual(error.Message, explicitError.Message);
         }
 
         [TestMethod]
@@ -99,7 +118,7 @@ namespace TransferTests
         {
             settings.Protocol = null;
             settings.Assembly = "../RemoteFileTransfer.Mock.dll";
-            settings.Type = "RemoteFileTransfer.Mock.MockProvider";
+            settings.Type = "Common.Net.Providers.Mock.MockFileTransferProvider";
             await Assert.ThrowsExceptionAsync<ArgumentException>(() => RemoteFileTransfer.OpenAsync(settings, null));
         }
     }
