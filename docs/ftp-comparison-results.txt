@@ -1,0 +1,97 @@
+CMP baseline 0 batch elapsed=301 retry=0 closeErrors=0 storCmd=100 read=0 phase=end control=101 login=101 data=100 stored=100 quit=101 open=0 lastId=101 ms=0
+CMP pooled 0 batch elapsed=141 retry=0 closeErrors=0 storCmd=100 read=0 phase=end control=1 login=1 data=100 stored=100 quit=1 open=0 lastId=1 ms=0
+CMP fluent 0 batch elapsed=11241 retry=0 closeErrors=0 storCmd=100 read=0 phase=end control=1 login=1 data=100 stored=100 quit=1 open=0 lastId=1 ms=0
+CMP openWrite 0 batch elapsed=189 retry=0 closeErrors=0 storCmd=100 read=0 phase=end control=1 login=1 data=100 stored=100 quit=1 open=0 lastId=1 ms=0
+CMP pooled 1 batch elapsed=83 retry=0 closeErrors=0 storCmd=100 read=0 phase=end control=1 login=1 data=100 stored=100 quit=1 open=0 lastId=1 ms=0
+CMP fluent 1 batch elapsed=11020 retry=0 closeErrors=0 storCmd=100 read=0 phase=end control=1 login=1 data=100 stored=100 quit=1 open=0 lastId=1 ms=0
+CMP openWrite 1 batch elapsed=195 retry=0 closeErrors=0 storCmd=100 read=0 phase=end control=1 login=1 data=100 stored=100 quit=1 open=0 lastId=1 ms=0
+CMP baseline 1 batch elapsed=148 retry=0 closeErrors=0 storCmd=100 read=0 phase=end control=101 login=101 data=100 stored=100 quit=101 open=0 lastId=101 ms=0
+CMP fluent 2 batch elapsed=11015 retry=0 closeErrors=0 storCmd=100 read=0 phase=end control=1 login=1 data=100 stored=100 quit=1 open=0 lastId=1 ms=0
+CMP openWrite 2 batch elapsed=201 retry=0 closeErrors=0 storCmd=100 read=0 phase=end control=1 login=1 data=100 stored=100 quit=1 open=0 lastId=1 ms=0
+CMP baseline 2 batch elapsed=149 retry=0 closeErrors=0 storCmd=100 read=0 phase=end control=101 login=101 data=100 stored=100 quit=101 open=0 lastId=101 ms=0
+CMP pooled 2 batch elapsed=87 retry=0 closeErrors=0 storCmd=100 read=0 phase=end control=1 login=1 data=100 stored=100 quit=1 open=0 lastId=1 ms=0
+CMP openWrite 3 batch elapsed=191 retry=0 closeErrors=0 storCmd=100 read=0 phase=end control=1 login=1 data=100 stored=100 quit=1 open=0 lastId=1 ms=0
+CMP baseline 3 batch elapsed=160 retry=0 closeErrors=0 storCmd=100 read=0 phase=end control=101 login=101 data=100 stored=100 quit=101 open=0 lastId=101 ms=0
+CMP pooled 3 batch elapsed=80 retry=0 closeErrors=0 storCmd=100 read=0 phase=end control=1 login=1 data=100 stored=100 quit=1 open=0 lastId=1 ms=0
+CMP fluent 3 batch elapsed=10982 retry=0 closeErrors=0 storCmd=100 read=0 phase=end control=1 login=1 data=100 stored=100 quit=1 open=0 lastId=1 ms=0
+CMP pooled 1 sessions ok retry=0 closeErrors=0 storCmd=5 read=0 phase=end control=4 login=4 data=5 stored=5 quit=4 open=0 lastId=4 ms=0
+IDS pooled login#1:demo/v1 pwd#1 pwd#1 store#1 login#2:demo/v2 pwd#2 pwd#2 store#2 pwd#2 quit#2 closed#2 store#1 pwd#1 quit#1 closed#1 login#3:other/v1 pwd#3 pwd#3 store#3 pwd#3 quit#3 closed#3 login#4:demo/v1 pwd#4 pwd#4 store#4 pwd#4 quit#4 closed#4
+CMP pooled 1 put-fin ok retry=1 closeErrors=0 storCmd=2 read=0 phase=end control=2 login=2 data=2 stored=2 quit=1 open=0 lastId=2 ms=0
+CMP pooled 1 put-421 ok retry=1 closeErrors=0 storCmd=2 read=0 phase=end control=2 login=2 data=2 stored=2 quit=1 open=0 lastId=2 ms=0
+CMP pooled 1 get-fin ok retry=0 closeErrors=0 storCmd=1 read=1 phase=end control=2 login=2 data=2 stored=1 quit=1 open=0 lastId=1 ms=0
+CMP pooled 1 get-421 ok retry=0 closeErrors=0 storCmd=1 read=1 phase=end control=2 login=2 data=2 stored=1 quit=1 open=0 lastId=1 ms=0
+CMP pooled 1 close-fin ok retry=0 closeErrors=0 storCmd=1 read=0 phase=end control=1 login=1 data=1 stored=1 quit=0 open=0 lastId=1 ms=0
+CMP pooled 1 close-421 ok retry=0 closeErrors=0 storCmd=1 read=0 phase=end control=1 login=1 data=1 stored=1 quit=0 open=0 lastId=1 ms=0
+CMP pooled 1 reject550 rejected-WebException retry=0 closeErrors=0 storCmd=1 read=0 phase=end control=2 login=2 data=0 stored=0 quit=1 open=0 lastId=0 ms=0
+CMP pooled 2 sessions ok retry=0 closeErrors=0 storCmd=5 read=0 phase=end control=4 login=4 data=5 stored=5 quit=4 open=0 lastId=4 ms=0
+IDS pooled login#1:demo/v1 pwd#1 pwd#1 store#1 login#2:demo/v2 pwd#2 pwd#2 store#2 pwd#2 quit#2 closed#2 store#1 pwd#1 quit#1 closed#1 login#3:other/v1 pwd#3 pwd#3 store#3 pwd#3 quit#3 closed#3 login#4:demo/v1 pwd#4 pwd#4 store#4 pwd#4 quit#4 closed#4
+CMP pooled 2 put-fin ok retry=1 closeErrors=0 storCmd=2 read=0 phase=end control=2 login=2 data=2 stored=2 quit=1 open=0 lastId=2 ms=0
+CMP pooled 2 put-421 ok retry=1 closeErrors=0 storCmd=2 read=0 phase=end control=2 login=2 data=2 stored=2 quit=1 open=0 lastId=2 ms=0
+CMP pooled 2 get-fin ok retry=0 closeErrors=0 storCmd=1 read=1 phase=end control=2 login=2 data=2 stored=1 quit=1 open=0 lastId=1 ms=0
+CMP pooled 2 get-421 ok retry=0 closeErrors=0 storCmd=1 read=1 phase=end control=2 login=2 data=2 stored=1 quit=1 open=0 lastId=1 ms=0
+CMP pooled 2 close-fin ok retry=0 closeErrors=0 storCmd=1 read=0 phase=end control=1 login=1 data=1 stored=1 quit=0 open=0 lastId=1 ms=0
+CMP pooled 2 close-421 ok retry=0 closeErrors=0 storCmd=1 read=0 phase=end control=1 login=1 data=1 stored=1 quit=0 open=0 lastId=1 ms=0
+CMP pooled 2 reject550 rejected-WebException retry=0 closeErrors=0 storCmd=1 read=0 phase=end control=2 login=2 data=0 stored=0 quit=1 open=0 lastId=0 ms=0
+CMP pooled 3 sessions ok retry=0 closeErrors=0 storCmd=5 read=0 phase=end control=4 login=4 data=5 stored=5 quit=4 open=0 lastId=4 ms=0
+IDS pooled login#1:demo/v1 pwd#1 pwd#1 store#1 login#2:demo/v2 pwd#2 pwd#2 store#2 pwd#2 quit#2 closed#2 store#1 pwd#1 quit#1 closed#1 login#3:other/v1 pwd#3 pwd#3 store#3 pwd#3 quit#3 closed#3 login#4:demo/v1 pwd#4 pwd#4 store#4 pwd#4 quit#4 closed#4
+CMP pooled 3 put-fin ok retry=1 closeErrors=0 storCmd=2 read=0 phase=end control=2 login=2 data=2 stored=2 quit=1 open=0 lastId=2 ms=0
+CMP pooled 3 put-421 ok retry=1 closeErrors=0 storCmd=2 read=0 phase=end control=2 login=2 data=2 stored=2 quit=1 open=0 lastId=2 ms=0
+CMP pooled 3 get-fin ok retry=0 closeErrors=0 storCmd=1 read=1 phase=end control=2 login=2 data=2 stored=1 quit=1 open=0 lastId=1 ms=0
+CMP pooled 3 get-421 ok retry=0 closeErrors=0 storCmd=1 read=1 phase=end control=2 login=2 data=2 stored=1 quit=1 open=0 lastId=1 ms=0
+CMP pooled 3 close-fin ok retry=0 closeErrors=0 storCmd=1 read=0 phase=end control=1 login=1 data=1 stored=1 quit=0 open=0 lastId=1 ms=0
+CMP pooled 3 close-421 ok retry=0 closeErrors=0 storCmd=1 read=0 phase=end control=1 login=1 data=1 stored=1 quit=0 open=0 lastId=1 ms=0
+CMP pooled 3 reject550 rejected-WebException retry=0 closeErrors=0 storCmd=1 read=0 phase=end control=2 login=2 data=0 stored=0 quit=1 open=0 lastId=0 ms=0
+CMP fluent 1 sessions ok retry=0 closeErrors=0 storCmd=5 read=0 phase=end control=4 login=4 data=5 stored=5 quit=4 open=0 lastId=4 ms=0
+IDS fluent login#1:demo/v1 pwd#1 store#1 login#2:demo/v2 pwd#2 store#2 quit#2 closed#2 store#1 quit#1 closed#1 login#3:other/v1 pwd#3 store#3 quit#3 closed#3 login#4:demo/v1 pwd#4 store#4 quit#4 closed#4
+CMP fluent 1 put-fin IOException retry=0 closeErrors=0 storCmd=1 read=0 phase=end control=1 login=1 data=1 stored=1 quit=0 open=0 lastId=1 ms=0
+CMP fluent 1 put-421 ok retry=0 closeErrors=0 storCmd=2 read=0 phase=end control=2 login=2 data=2 stored=2 quit=1 open=0 lastId=2 ms=0
+CMP fluent 1 get-fin IOException retry=0 closeErrors=0 storCmd=1 read=0 phase=end control=1 login=1 data=1 stored=1 quit=0 open=0 lastId=1 ms=0
+CMP fluent 1 get-421 ok retry=0 closeErrors=0 storCmd=1 read=1 phase=end control=2 login=2 data=2 stored=1 quit=1 open=0 lastId=1 ms=0
+CMP fluent 1 close-fin ok retry=0 closeErrors=0 storCmd=1 read=0 phase=end control=1 login=1 data=1 stored=1 quit=0 open=0 lastId=1 ms=0
+CMP fluent 1 close-421 ok retry=0 closeErrors=0 storCmd=1 read=0 phase=end control=1 login=1 data=1 stored=1 quit=0 open=0 lastId=1 ms=0
+CMP fluent 1 reject550 rejected-FtpException retry=0 closeErrors=0 storCmd=1 read=0 phase=end control=1 login=1 data=0 stored=0 quit=1 open=0 lastId=0 ms=0
+CMP fluent 2 sessions ok retry=0 closeErrors=0 storCmd=5 read=0 phase=end control=4 login=4 data=5 stored=5 quit=4 open=0 lastId=4 ms=0
+IDS fluent login#1:demo/v1 pwd#1 store#1 login#2:demo/v2 pwd#2 store#2 quit#2 closed#2 store#1 quit#1 closed#1 login#3:other/v1 pwd#3 store#3 quit#3 closed#3 login#4:demo/v1 pwd#4 store#4 quit#4 closed#4
+CMP fluent 2 put-fin IOException retry=0 closeErrors=0 storCmd=1 read=0 phase=end control=1 login=1 data=1 stored=1 quit=0 open=0 lastId=1 ms=0
+CMP fluent 2 put-421 ok retry=0 closeErrors=0 storCmd=2 read=0 phase=end control=2 login=2 data=2 stored=2 quit=1 open=0 lastId=2 ms=0
+CMP fluent 2 get-fin IOException retry=0 closeErrors=0 storCmd=1 read=0 phase=end control=1 login=1 data=1 stored=1 quit=0 open=0 lastId=1 ms=0
+CMP fluent 2 get-421 ok retry=0 closeErrors=0 storCmd=1 read=1 phase=end control=2 login=2 data=2 stored=1 quit=1 open=0 lastId=1 ms=0
+CMP fluent 2 close-fin ok retry=0 closeErrors=0 storCmd=1 read=0 phase=end control=1 login=1 data=1 stored=1 quit=0 open=0 lastId=1 ms=0
+CMP fluent 2 close-421 ok retry=0 closeErrors=0 storCmd=1 read=0 phase=end control=1 login=1 data=1 stored=1 quit=0 open=0 lastId=1 ms=0
+CMP fluent 2 reject550 rejected-FtpException retry=0 closeErrors=0 storCmd=1 read=0 phase=end control=1 login=1 data=0 stored=0 quit=1 open=0 lastId=0 ms=0
+CMP fluent 3 sessions ok retry=0 closeErrors=0 storCmd=5 read=0 phase=end control=4 login=4 data=5 stored=5 quit=4 open=0 lastId=4 ms=0
+IDS fluent login#1:demo/v1 pwd#1 store#1 login#2:demo/v2 pwd#2 store#2 quit#2 closed#2 store#1 quit#1 closed#1 login#3:other/v1 pwd#3 store#3 quit#3 closed#3 login#4:demo/v1 pwd#4 store#4 quit#4 closed#4
+CMP fluent 3 put-fin IOException retry=0 closeErrors=0 storCmd=1 read=0 phase=end control=1 login=1 data=1 stored=1 quit=0 open=0 lastId=1 ms=0
+CMP fluent 3 put-421 ok retry=0 closeErrors=0 storCmd=2 read=0 phase=end control=2 login=2 data=2 stored=2 quit=1 open=0 lastId=2 ms=0
+CMP fluent 3 get-fin IOException retry=0 closeErrors=0 storCmd=1 read=0 phase=end control=1 login=1 data=1 stored=1 quit=0 open=0 lastId=1 ms=0
+CMP fluent 3 get-421 ok retry=0 closeErrors=0 storCmd=1 read=1 phase=end control=2 login=2 data=2 stored=1 quit=1 open=0 lastId=1 ms=0
+CMP fluent 3 close-fin ok retry=0 closeErrors=0 storCmd=1 read=0 phase=end control=1 login=1 data=1 stored=1 quit=0 open=0 lastId=1 ms=0
+CMP fluent 3 close-421 ok retry=0 closeErrors=0 storCmd=1 read=0 phase=end control=1 login=1 data=1 stored=1 quit=0 open=0 lastId=1 ms=0
+CMP fluent 3 reject550 rejected-FtpException retry=0 closeErrors=0 storCmd=1 read=0 phase=end control=1 login=1 data=0 stored=0 quit=1 open=0 lastId=0 ms=0
+CMP openWrite 1 sessions ok retry=0 closeErrors=0 storCmd=5 read=0 phase=end control=4 login=4 data=5 stored=5 quit=4 open=0 lastId=4 ms=0
+IDS openWrite login#1:demo/v1 pwd#1 store#1 login#2:demo/v2 pwd#2 store#2 quit#2 closed#2 store#1 quit#1 closed#1 login#3:other/v1 pwd#3 store#3 quit#3 closed#3 login#4:demo/v1 pwd#4 store#4 quit#4 closed#4
+CMP openWrite 1 put-fin IOException retry=0 closeErrors=0 storCmd=1 read=0 phase=end control=1 login=1 data=1 stored=1 quit=0 open=0 lastId=1 ms=0
+CMP openWrite 1 put-421 ok retry=0 closeErrors=0 storCmd=2 read=0 phase=end control=2 login=2 data=2 stored=2 quit=1 open=0 lastId=2 ms=0
+CMP openWrite 1 get-fin IOException retry=0 closeErrors=0 storCmd=1 read=0 phase=end control=1 login=1 data=1 stored=1 quit=0 open=0 lastId=1 ms=0
+CMP openWrite 1 get-421 ok retry=0 closeErrors=0 storCmd=1 read=1 phase=end control=2 login=2 data=2 stored=1 quit=1 open=0 lastId=1 ms=0
+CMP openWrite 1 close-fin ok retry=0 closeErrors=0 storCmd=1 read=0 phase=end control=1 login=1 data=1 stored=1 quit=0 open=0 lastId=1 ms=0
+CMP openWrite 1 close-421 ok retry=0 closeErrors=0 storCmd=1 read=0 phase=end control=1 login=1 data=1 stored=1 quit=0 open=0 lastId=1 ms=0
+CMP openWrite 1 reject550 rejected-FtpCommandException retry=0 closeErrors=0 storCmd=1 read=0 phase=end control=1 login=1 data=0 stored=0 quit=1 open=0 lastId=0 ms=0
+CMP openWrite 2 sessions ok retry=0 closeErrors=0 storCmd=5 read=0 phase=end control=4 login=4 data=5 stored=5 quit=4 open=0 lastId=4 ms=0
+IDS openWrite login#1:demo/v1 pwd#1 store#1 login#2:demo/v2 pwd#2 store#2 quit#2 closed#2 store#1 quit#1 closed#1 login#3:other/v1 pwd#3 store#3 quit#3 closed#3 login#4:demo/v1 pwd#4 store#4 quit#4 closed#4
+CMP openWrite 2 put-fin IOException retry=0 closeErrors=0 storCmd=1 read=0 phase=end control=1 login=1 data=1 stored=1 quit=0 open=0 lastId=1 ms=0
+CMP openWrite 2 put-421 ok retry=0 closeErrors=0 storCmd=2 read=0 phase=end control=2 login=2 data=2 stored=2 quit=1 open=0 lastId=2 ms=0
+CMP openWrite 2 get-fin IOException retry=0 closeErrors=0 storCmd=1 read=0 phase=end control=1 login=1 data=1 stored=1 quit=0 open=0 lastId=1 ms=0
+CMP openWrite 2 get-421 ok retry=0 closeErrors=0 storCmd=1 read=1 phase=end control=2 login=2 data=2 stored=1 quit=1 open=0 lastId=1 ms=0
+CMP openWrite 2 close-fin ok retry=0 closeErrors=0 storCmd=1 read=0 phase=end control=1 login=1 data=1 stored=1 quit=0 open=0 lastId=1 ms=0
+CMP openWrite 2 close-421 ok retry=0 closeErrors=0 storCmd=1 read=0 phase=end control=1 login=1 data=1 stored=1 quit=0 open=0 lastId=1 ms=0
+CMP openWrite 2 reject550 rejected-FtpCommandException retry=0 closeErrors=0 storCmd=1 read=0 phase=end control=1 login=1 data=0 stored=0 quit=1 open=0 lastId=0 ms=0
+CMP openWrite 3 sessions ok retry=0 closeErrors=0 storCmd=5 read=0 phase=end control=4 login=4 data=5 stored=5 quit=4 open=0 lastId=4 ms=0
+IDS openWrite login#1:demo/v1 pwd#1 store#1 login#2:demo/v2 pwd#2 store#2 quit#2 closed#2 store#1 quit#1 closed#1 login#3:other/v1 pwd#3 store#3 quit#3 closed#3 login#4:demo/v1 pwd#4 store#4 quit#4 closed#4
+CMP openWrite 3 put-fin IOException retry=0 closeErrors=0 storCmd=1 read=0 phase=end control=1 login=1 data=1 stored=1 quit=0 open=0 lastId=1 ms=0
+CMP openWrite 3 put-421 ok retry=0 closeErrors=0 storCmd=2 read=0 phase=end control=2 login=2 data=2 stored=2 quit=1 open=0 lastId=2 ms=0
+CMP openWrite 3 get-fin IOException retry=0 closeErrors=0 storCmd=1 read=0 phase=end control=1 login=1 data=1 stored=1 quit=0 open=0 lastId=1 ms=0
+CMP openWrite 3 get-421 ok retry=0 closeErrors=0 storCmd=1 read=1 phase=end control=2 login=2 data=2 stored=1 quit=1 open=0 lastId=1 ms=0
+CMP openWrite 3 close-fin ok retry=0 closeErrors=0 storCmd=1 read=0 phase=end control=1 login=1 data=1 stored=1 quit=0 open=0 lastId=1 ms=0
+CMP openWrite 3 close-421 ok retry=0 closeErrors=0 storCmd=1 read=0 phase=end control=1 login=1 data=1 stored=1 quit=0 open=0 lastId=1 ms=0
+CMP openWrite 3 reject550 rejected-FtpCommandException retry=0 closeErrors=0 storCmd=1 read=0 phase=end control=1 login=1 data=0 stored=0 quit=1 open=0 lastId=0 ms=0

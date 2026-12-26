@@ -23,6 +23,8 @@
 
 ## テストと開発
 
+[FTP 比較試験](tests/FtpComparison/) だけで [FluentFTP 55.1.0](https://www.nuget.org/packages/FluentFTP/55.1.0)（MIT、Copyright (c) 2015 Robin Rodricks and FluentFTP Contributors）を使用します。配布用の FTP プラグインには含まれません。
+
 テストでは [Moq 4.20.72](https://www.nuget.org/packages/Moq/4.20.72)（BSD-3-Clause）、[Castle.Core 5.1.1](https://www.nuget.org/packages/Castle.Core/5.1.1)（Apache-2.0）、[MSTest.TestFramework](https://www.nuget.org/packages/MSTest.TestFramework/3.9.3) と [MSTest.TestAdapter](https://www.nuget.org/packages/MSTest.TestAdapter/3.9.3) 3.9.3、[Microsoft.NET.Test.Sdk 17.14.1](https://www.nuget.org/packages/Microsoft.NET.Test.Sdk/17.14.1)（各 MIT）を使用します。テスト用の出力はアプリの配布物に含めない構成です。
 
 ## 再配布時の確認
