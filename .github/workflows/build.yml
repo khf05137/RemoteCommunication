@@ -1,0 +1,15 @@
+name: Windows build and tests
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: windows-2022
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: dotnet restore RemoteCommunication.sln
+      - run: dotnet build RemoteCommunication.sln --configuration Release --no-restore
+      - run: dotnet test RemoteCommunication.sln --configuration Release --no-build --logger "console;verbosity=normal"

@@ -1,0 +1,3 @@
+<Transfer Assembly="RemoteFileTransfer.Mock.dll" Type="RemoteFileTransfer.Mock.MockProvider">
+  <MockRoot>mock-root</MockRoot>
+</Transfer>

@@ -1,0 +1,9 @@
+<Remote Protocol="SSH">
+  <Host>127.0.0.1</Host>
+  <User>testuser</User>
+  <SshPort>22</SshPort>
+  <HostKeySha256>SHA256:REPLACE_WITH_VERIFIED_HOST_KEY</HostKeySha256>
+  <TelnetPort>2323</TelnetPort>
+  <LoginPrompt>$</LoginPrompt>
+  <StripEcho>true</StripEcho>
+</Remote>

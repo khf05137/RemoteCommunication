@@ -1,0 +1,19 @@
+<Project>
+  <!-- Imported only by the demo and its tests. The loader has no provider references. -->
+  <ItemGroup>
+    <ShellPlugin Include="$(MSBuildThisFileDirectory)../RemoteShell.Telnet/RemoteShell.Telnet.csproj" />
+    <ShellPlugin Include="$(MSBuildThisFileDirectory)../RemoteShell.Ssh/RemoteShell.Ssh.csproj" />
+    <ShellPlugin Include="$(MSBuildThisFileDirectory)../RemoteShell.Mock/RemoteShell.Mock.csproj" />
+    <ProjectReference Include="@(ShellPlugin)" ReferenceOutputAssembly="false" PrivateAssets="all" />
+  </ItemGroup>
+  <Target Name="CopyShellPlugins" AfterTargets="Build">
+    <MSBuild Projects="@(ShellPlugin)" Targets="GetTargetPath" Properties="Configuration=$(Configuration)">
+      <Output TaskParameter="TargetOutputs" ItemName="ShellPluginPaths" />
+    </MSBuild>
+    <ItemGroup>
+      <ShellPluginFiles Include="%(ShellPluginPaths.RootDir)%(ShellPluginPaths.Directory)*.dll"
+                        Exclude="%(ShellPluginPaths.RootDir)%(ShellPluginPaths.Directory)RemoteShell.Abstractions.dll" />
+    </ItemGroup>
+    <Copy SourceFiles="@(ShellPluginFiles)" DestinationFolder="$(TargetDir)Plugins" SkipUnchangedFiles="true" />
+  </Target>
+</Project>

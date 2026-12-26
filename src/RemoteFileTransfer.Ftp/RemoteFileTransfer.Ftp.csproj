@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net48</TargetFramework>
+    <LangVersion>7.3</LangVersion>
+    <CopyLocalLockFileAssemblies>true</CopyLocalLockFileAssemblies>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../RemoteFileTransfer.Abstractions/RemoteFileTransfer.Abstractions.csproj" />
+    <PackageReference Include="FluentFTP" Version="55.1.0" />
+  </ItemGroup>
+</Project>

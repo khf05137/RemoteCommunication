@@ -1,0 +1,5 @@
+<Transfer Protocol="FTP">
+  <Host>127.0.0.1</Host>
+  <User>testuser</User>
+  <FtpPort>21</FtpPort>
+</Transfer>

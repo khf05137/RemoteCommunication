@@ -1,0 +1,6 @@
+<Transfer Protocol="SCP">
+  <Host>127.0.0.1</Host>
+  <User>testuser</User>
+  <ScpPort>22</ScpPort>
+  <HostKeySha256>SHA256:REPLACE_WITH_VERIFIED_HOST_KEY</HostKeySha256>
+</Transfer>

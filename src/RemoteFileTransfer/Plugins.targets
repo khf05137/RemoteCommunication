@@ -1,0 +1,19 @@
+<Project>
+  <!-- Imported only by the demo and its tests. The loader has no provider references. -->
+  <ItemGroup>
+    <TransferPlugin Include="$(MSBuildThisFileDirectory)../RemoteFileTransfer.Ftp/RemoteFileTransfer.Ftp.csproj" />
+    <TransferPlugin Include="$(MSBuildThisFileDirectory)../RemoteFileTransfer.Scp/RemoteFileTransfer.Scp.csproj" />
+    <TransferPlugin Include="$(MSBuildThisFileDirectory)../RemoteFileTransfer.Mock/RemoteFileTransfer.Mock.csproj" />
+    <ProjectReference Include="@(TransferPlugin)" ReferenceOutputAssembly="false" PrivateAssets="all" />
+  </ItemGroup>
+  <Target Name="CopyTransferPlugins" AfterTargets="Build">
+    <MSBuild Projects="@(TransferPlugin)" Targets="GetTargetPath" Properties="Configuration=$(Configuration)">
+      <Output TaskParameter="TargetOutputs" ItemName="TransferPluginPaths" />
+    </MSBuild>
+    <ItemGroup>
+      <TransferPluginFiles Include="%(TransferPluginPaths.RootDir)%(TransferPluginPaths.Directory)*.dll"
+                        Exclude="%(TransferPluginPaths.RootDir)%(TransferPluginPaths.Directory)RemoteFileTransfer.Abstractions.dll" />
+    </ItemGroup>
+    <Copy SourceFiles="@(TransferPluginFiles)" DestinationFolder="$(TargetDir)Plugins" SkipUnchangedFiles="true" />
+  </Target>
+</Project>

@@ -1,0 +1,10 @@
+<Remote Protocol="Mock">
+  <Reply Command="cd /tmp" />
+  <Reply Command="pwd">
+    <Line>/tmp</Line>
+  </Reply>
+  <Reply Command="ls -la">
+    <Line>report.csv</Line>
+    <Line>日本語.txt</Line>
+  </Reply>
+</Remote>

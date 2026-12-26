@@ -1,0 +1,94 @@
+using System.Collections.Generic;
+using System.Text;
+
+namespace KnowledgeCommunication.Telnet
+{
+    // Keep both parser and character decoder state across TCP reads.
+    internal sealed class TelnetProtocol
+    {
+        const byte Iac = 255, Do = 253, Dont = 254, Will = 251, Wont = 252;
+        const byte Echo = 1, SuppressGoAhead = 3, TerminalType = 24;
+        enum State { Text, Command, Option, Sub, SubCommand }
+        State state;
+        byte verb, subOption, subValue;
+        int subLength;
+        readonly bool[] remote = new bool[256], local = new bool[256];
+        readonly Decoder decoder;
+        readonly char[] chars;
+
+        bool pendingLocal = true, pendingRemote = true;
+        internal bool Binary => local[0];
+        internal TelnetProtocol(Encoding encoding, int size)
+        {
+            decoder = encoding.GetDecoder();
+            chars = new char[encoding.GetMaxCharCount(size)];
+        }
+
+        internal string Decode(byte[] buffer, int count, List<byte> reply)
+        {
+            int length = 0;
+            for (int i = 0; i < count; i++)
+            {
+                byte b = buffer[i];
+                switch (state)
+                {
+                    case State.Text:
+                        if (b == Iac) state = State.Command;
+                        else buffer[length++] = b;
+                        break;
+                    case State.Command:
+                        state = State.Text;
+                        if (b == Iac) buffer[length++] = b;
+                        else if (b == 250) { subLength = 0; state = State.Sub; }
+                        else if (b >= Will && b <= Dont) { verb = b; state = State.Option; }
+                        break;
+                    case State.Option:
+                        Negotiate(b, reply);
+                        state = State.Text;
+                        break;
+                    case State.Sub:
+                        if (b == Iac) state = State.SubCommand;
+                        else if (subLength < 3)
+                        {
+                            if (subLength == 0) subOption = b;
+                            else subValue = b;
+                            subLength++;
+                        }
+                        break;
+                    case State.SubCommand:
+                        if (b == 240)
+                        {
+                            if (local[TerminalType] && subLength == 2 &&
+                                subOption == TerminalType && subValue == 1)
+                                reply.AddRange(new byte[] { Iac, 250, TerminalType, 0,
+                                    (byte)'d', (byte)'u', (byte)'m', (byte)'b', Iac, 240 });
+                            state = State.Text;
+                        }
+                        else { subLength = 3; state = State.Sub; }
+                        break;
+                }
+            }
+            return new string(chars, 0, decoder.GetChars(buffer, 0, length, chars, 0, false));
+        }
+
+        void Negotiate(byte option, List<byte> reply)
+        {
+            bool peer = verb == Will || verb == Wont;
+            bool[] active = peer ? remote : local;
+            bool enable = verb == Will || verb == Do;
+            if (option == 0 && (peer ? pendingRemote : pendingLocal))
+            {
+                if (peer) pendingRemote = false; else pendingLocal = false;
+                active[0] = enable;
+                return; // Acknowledgement of our initial BINARY request.
+            }
+            bool supported = option == 0 || option == SuppressGoAhead ||
+                (peer ? option == Echo : option == TerminalType);
+            if (active[option] == enable) return;
+            active[option] = enable && supported;
+            reply.Add(Iac);
+            reply.Add(peer ? (active[option] ? Do : Dont) : (active[option] ? Will : Wont));
+            reply.Add(option);
+        }
+    }
+}
