@@ -11,18 +11,6 @@ namespace ProtocolTestApp
     public partial class Form1 : Form
     {
         readonly CancellationTokenSource lifetime = new CancellationTokenSource();
-        IRemoteShell sshSession;
-        IRemoteShell telnetSession;
-        IFileTransfer scpSession;
-        IFileTransfer ftpSession;
-        TextBox sshHostKey;
-        TextBox scpHostKey;
-        TextBox sshCommand;
-        TextBox telnetCommand;
-        TextBox scpLocalPath;
-        TextBox scpRemotePath;
-        TextBox ftpLocalPath;
-        TextBox ftpRemotePath;
         bool closing;
 
         public Form1()
@@ -36,43 +24,15 @@ namespace ProtocolTestApp
             Text = "Protocol Test App";
             ClientSize = new Size(1000, 700);
             tabControl1.Size = new Size(976, 676);
-            ResizeProtocolTab(tabPageSSH, groupBoxSSHSettings, groupBoxSSHLog, textBoxSSHLog, 214);
-            ResizeProtocolTab(tabPageTelnet, groupBoxTelnetSettings, groupBoxTelnetLog, textBoxTelnetLog, 214);
-            ResizeProtocolTab(tabPageSCP, groupBoxSCPSettings, groupBoxSCPLog, textBoxSCPLog, 250);
-            ResizeProtocolTab(tabPageFTP, groupBoxFTPSettings, groupBoxFTPLog, textBoxFTPLog, 250);
 
-            labelSSHKeyFile.Visible = false;
-            textBoxSSHKeyFile.Visible = false;
-            comboBoxSSHAuthMethod.Visible = false;
-            labelSCPKeyFile.Visible = false;
-            textBoxSCPKeyFile.Visible = false;
-            comboBoxSCPAuthMethod.Visible = false;
-            labelTelnetLoginPrompt.Text = "Shell Prompt:";
+            InitializeTestControls_SSH();
+            InitializeTestControls_Telnet();
+            InitializeTestControls_SCP();
+            InitializeTestControls_FTP();
+
             foreach (TextBox log in new[] { textBoxSSHLog, textBoxTelnetLog, textBoxSCPLog, textBoxFTPLog })
                 log.ReadOnly = true;
 
-            sshHostKey = AddSettingsTextBox(groupBoxSSHSettings, "Host Key SHA256:", 275, 14, 650);
-            scpHostKey = AddSettingsTextBox(groupBoxSCPSettings, "Host Key SHA256:", 275, 14, 650);
-            sshCommand = AddTextBox(tabPageSSH, "Command:", 12, 174, 730);
-            telnetCommand = AddTextBox(tabPageTelnet, "Command:", 12, 174, 730);
-            AddButton(tabPageSSH, "Run", 845, 172, 90, buttonSSHRun_Click);
-            AddButton(tabPageTelnet, "Run", 845, 172, 90, buttonTelnetRun_Click);
-
-            scpLocalPath = AddTextBox(tabPageSCP, "Local file:", 12, 174, 540);
-            scpRemotePath = AddTextBox(tabPageSCP, "Remote file:", 12, 210, 540);
-            ftpLocalPath = AddTextBox(tabPageFTP, "Local file:", 12, 174, 540);
-            ftpRemotePath = AddTextBox(tabPageFTP, "Remote file:", 12, 210, 540);
-            AddButton(tabPageSCP, "Browse...", 645, 172, 90, buttonSCPBrowse_Click);
-            AddButton(tabPageSCP, "Upload", 745, 208, 90, buttonSCPUpload_Click);
-            AddButton(tabPageSCP, "Download", 845, 208, 100, buttonSCPDownload_Click);
-            AddButton(tabPageFTP, "Browse...", 645, 172, 90, buttonFTPBrowse_Click);
-            AddButton(tabPageFTP, "Upload", 745, 208, 90, buttonFTPUpload_Click);
-            AddButton(tabPageFTP, "Download", 845, 208, 100, buttonFTPDownload_Click);
-
-            buttonSSHDisconnect.Enabled = false;
-            buttonTelnetDisconnect.Enabled = false;
-            buttonSCPDisconnect.Enabled = false;
-            buttonFTPDisconnect.Enabled = false;
             FormClosing += Form1_FormClosing;
         }
 
@@ -110,143 +70,6 @@ namespace ProtocolTestApp
             parent.Controls.Add(button);
         }
 
-        async void buttonSSHConnect_Click(object sender, EventArgs e)
-        {
-            if (sshSession != null) return;
-            buttonSSHConnect.Enabled = false;
-            try
-            {
-                int port = ReadPort(textBoxSSHPort, "SSH");
-                string host = Required(textBoxSSHHost.Text, "Host");
-                string user = Required(textBoxSSHUsername.Text, "Username");
-                string hostKey = Required(sshHostKey.Text, "Host Key SHA256");
-                LogMessage("SSH", "Connecting to " + host + ":" + port + " as " + user);
-                sshSession = await RemoteShell.OpenAsync(new RemoteSettings
-                {
-                    Protocol = "SSH",
-                    Host = host,
-                    Port = port,
-                    User = user,
-                    HostKeySha256 = hostKey
-                }, textBoxSSHPassword.Text, lifetime.Token);
-                buttonSSHDisconnect.Enabled = true;
-                LogMessage("SSH", "Connected; the host key fingerprint matched.");
-            }
-            catch (Exception ex)
-            {
-                LogMessage("SSH", "Connection failed: " + ex.Message);
-            }
-            finally
-            {
-                buttonSSHConnect.Enabled = sshSession == null && !closing;
-            }
-        }
-
-        async void buttonTelnetConnect_Click(object sender, EventArgs e)
-        {
-            if (telnetSession != null) return;
-            buttonTelnetConnect.Enabled = false;
-            try
-            {
-                int port = ReadPort(textBoxTelnetPort, "Telnet");
-                string host = Required(textBoxTelnetHost.Text, "Host");
-                string user = Required(textBoxTelnetUsername.Text, "Username");
-                string prompt = Required(textBoxTelnetLoginPrompt.Text, "Shell Prompt");
-                LogMessage("Telnet", "Connecting to " + host + ":" + port + " as " + user);
-                telnetSession = await RemoteShell.OpenAsync(new RemoteSettings
-                {
-                    Protocol = "Telnet",
-                    Host = host,
-                    Port = port,
-                    User = user,
-                    LoginPrompt = prompt
-                }, textBoxTelnetPassword.Text, lifetime.Token);
-                buttonTelnetDisconnect.Enabled = true;
-                LogMessage("Telnet", "Connected.");
-            }
-            catch (Exception ex)
-            {
-                LogMessage("Telnet", "Connection failed: " + ex.Message);
-            }
-            finally
-            {
-                buttonTelnetConnect.Enabled = telnetSession == null && !closing;
-            }
-        }
-
-        async void buttonSCPConnect_Click(object sender, EventArgs e)
-        {
-            if (scpSession != null) return;
-            buttonSCPConnect.Enabled = false;
-            try
-            {
-                int port = ReadPort(textBoxSCPPort, "SCP");
-                string host = Required(textBoxSCPHost.Text, "Host");
-                string user = Required(textBoxSCPUsername.Text, "Username");
-                string hostKey = Required(scpHostKey.Text, "Host Key SHA256");
-                LogMessage("SCP", "Connecting to " + host + ":" + port + " as " + user);
-                scpSession = await RemoteFileTransfer.OpenAsync(new TransferSettings
-                {
-                    Protocol = "SCP",
-                    Host = host,
-                    Port = port,
-                    User = user,
-                    HostKeySha256 = hostKey
-                }, textBoxSCPPassword.Text, lifetime.Token);
-                buttonSCPDisconnect.Enabled = true;
-                LogMessage("SCP", "Connected; the host key fingerprint matched.");
-            }
-            catch (Exception ex)
-            {
-                LogMessage("SCP", "Connection failed: " + ex.Message);
-            }
-            finally
-            {
-                buttonSCPConnect.Enabled = scpSession == null && !closing;
-            }
-        }
-
-        async void buttonFTPConnect_Click(object sender, EventArgs e)
-        {
-            if (ftpSession != null) return;
-            buttonFTPConnect.Enabled = false;
-            try
-            {
-                int port = ReadPort(textBoxFTPPort, "FTP");
-                string host = Required(textBoxFTPHost.Text, "Host");
-                string user = Required(textBoxFTPUsername.Text, "Username");
-                LogMessage("FTP", "Connecting to " + host + ":" + port + " as " + user);
-                ftpSession = await RemoteFileTransfer.OpenAsync(new TransferSettings
-                {
-                    Protocol = "FTP",
-                    Host = host,
-                    Port = port,
-                    User = user,
-                    KeepAlive = checkBoxFTPKeepAlive.Checked
-                }, textBoxFTPPassword.Text, lifetime.Token);
-                buttonFTPDisconnect.Enabled = true;
-                LogMessage("FTP", "Connected.");
-            }
-            catch (Exception ex)
-            {
-                LogMessage("FTP", "Connection failed: " + ex.Message);
-            }
-            finally
-            {
-                buttonFTPConnect.Enabled = ftpSession == null && !closing;
-            }
-        }
-
-        async void buttonSSHRun_Click(object sender, EventArgs e)
-        {
-            await RunCommandAsync("SSH", sshSession, sshCommand.Text);
-        }
-
-        async void buttonTelnetRun_Click(object sender, EventArgs e)
-        {
-            await RunCommandAsync("Telnet", telnetSession, telnetCommand.Text);
-        }
-
         async Task RunCommandAsync(string protocol, IRemoteShell session, string command)
         {
             if (session == null)
@@ -270,26 +93,6 @@ namespace ProtocolTestApp
             {
                 LogMessage(protocol, "Command failed: " + ex.Message);
             }
-        }
-
-        void buttonSSHDisconnect_Click(object sender, EventArgs e)
-        {
-            DisconnectShell("SSH", ref sshSession, buttonSSHConnect, buttonSSHDisconnect);
-        }
-
-        void buttonTelnetDisconnect_Click(object sender, EventArgs e)
-        {
-            DisconnectShell("Telnet", ref telnetSession, buttonTelnetConnect, buttonTelnetDisconnect);
-        }
-
-        void buttonSCPDisconnect_Click(object sender, EventArgs e)
-        {
-            DisconnectTransfer("SCP", ref scpSession, buttonSCPConnect, buttonSCPDisconnect);
-        }
-
-        void buttonFTPDisconnect_Click(object sender, EventArgs e)
-        {
-            DisconnectTransfer("FTP", ref ftpSession, buttonFTPConnect, buttonFTPDisconnect);
         }
 
         void DisconnectShell(string protocol, ref IRemoteShell session, Button connect, Button disconnect)
@@ -332,42 +135,12 @@ namespace ProtocolTestApp
             }
         }
 
-        void buttonSCPBrowse_Click(object sender, EventArgs e)
-        {
-            BrowseLocalFile(scpLocalPath);
-        }
-
-        void buttonFTPBrowse_Click(object sender, EventArgs e)
-        {
-            BrowseLocalFile(ftpLocalPath);
-        }
-
         void BrowseLocalFile(TextBox path)
         {
             using (var dialog = new OpenFileDialog { CheckFileExists = true, FileName = path.Text })
             {
                 if (dialog.ShowDialog(this) == DialogResult.OK) path.Text = dialog.FileName;
             }
-        }
-
-        async void buttonSCPUpload_Click(object sender, EventArgs e)
-        {
-            await TransferAsync("SCP", scpSession, scpLocalPath.Text, scpRemotePath.Text, true);
-        }
-
-        async void buttonFTPUpload_Click(object sender, EventArgs e)
-        {
-            await TransferAsync("FTP", ftpSession, ftpLocalPath.Text, ftpRemotePath.Text, true);
-        }
-
-        async void buttonSCPDownload_Click(object sender, EventArgs e)
-        {
-            await DownloadAsync("SCP", scpSession, scpLocalPath, scpRemotePath.Text);
-        }
-
-        async void buttonFTPDownload_Click(object sender, EventArgs e)
-        {
-            await DownloadAsync("FTP", ftpSession, ftpLocalPath, ftpRemotePath.Text);
         }
 
         async Task DownloadAsync(string protocol, IFileTransfer session, TextBox localPath, string remotePath)
@@ -453,10 +226,12 @@ namespace ProtocolTestApp
         {
             closing = true;
             lifetime.Cancel();
-            DisposeSession(sshSession);
-            DisposeSession(telnetSession);
-            DisposeSession(scpSession);
-            DisposeSession(ftpSession);
+
+            Form1_FormClosing_SSH();
+            Form1_FormClosing_Telnet();
+            Form1_FormClosing_SCP();
+            Form1_FormClosing_FTP();
+
             lifetime.Dispose();
         }
 
