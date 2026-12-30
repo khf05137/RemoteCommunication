@@ -1,19 +1,19 @@
 using System;
 using System.Windows.Forms;
 
-namespace ProtocolTestApp
+namespace CommonNetTestApp
 {
-    static class Program
+    internal static class Program
     {
         /// <summary>
-        ///  The main entry point for the application.
+        /// アプリケーションのメイン エントリ ポイントです。
         /// </summary>
         [STAThread]
-        static void Main()
+        private static void Main()
         {
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);
-            Application.Run(new Form1());
-        }    
+            Application.Run(new MainForm());
+        }
     }
 }
