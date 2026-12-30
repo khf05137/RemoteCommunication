@@ -1,4 +1,5 @@
 using System;
+using System.Threading;
 using System.Windows.Forms;
 using Common.Net.Providers;
 
@@ -9,9 +10,17 @@ namespace CommonNetTestApp
     /// </summary>
     public partial class SshPage : UserControl
     {
+        private CancellationTokenSource cts;
+
         public SshPage()
         {
             InitializeComponent();
+            Disposed += SshPageDisposed;
+        }
+
+        private void SshPageDisposed(object sender, EventArgs e)
+        {
+            if (cts != null) cts.Cancel();
         }
 
         private async void btnExecute_Click(object sender, EventArgs e)
@@ -24,6 +33,7 @@ namespace CommonNetTestApp
             }
 
             SetBusy(true);
+            cts = new CancellationTokenSource();
             try
             {
                 var settings = new RemoteSettings
@@ -31,20 +41,24 @@ namespace CommonNetTestApp
                     Protocol = "SSH",
                     Host = txtHost.Text.Trim(),
                     User = txtUser.Text.Trim(),
-                    SshPort = ParsePort(txtPort.Text, 22),
+                    SshPort = (int)numPort.Value,
                     HostKeySha256 = txtHostKey.Text.Trim(),
                 };
                 AppendOutput(string.Format("[{0}] 接続中... {1}:{2}",
                     DateTime.Now.ToString("HH:mm:ss"), settings.Host, settings.SshPort));
-                using (var shell = await RemoteShell.OpenAsync(settings, txtPassword.Text))
+                using (var shell = await RemoteShell.OpenAsync(settings, txtPassword.Text, cts.Token))
                 {
                     AppendOutput("$ " + command);
-                    CommandResult result = await shell.ExecuteAsync(command, (int)numTimeout.Value);
+                    CommandResult result = await shell.ExecuteAsync(command, (int)numTimeout.Value, cts.Token);
                     foreach (string line in result.Output)
                     {
                         AppendOutput(line);
                     }
                 }
+            }
+            catch (OperationCanceledException)
+            {
+                AppendOutput("[キャンセル] 処理をキャンセルしました。");
             }
             catch (Exception ex)
             {
@@ -53,23 +67,26 @@ namespace CommonNetTestApp
             finally
             {
                 SetBusy(false);
+                cts.Dispose();
+                cts = null;
             }
+        }
+
+        private void btnCancel_Click(object sender, EventArgs e)
+        {
+            if (cts != null) cts.Cancel();
         }
 
         private void AppendOutput(string line)
         {
+            if (IsDisposed) return;
             txtOutput.AppendText(line + Environment.NewLine);
         }
 
         private void SetBusy(bool busy)
         {
             btnExecute.Enabled = !busy;
-        }
-
-        private static int ParsePort(string text, int fallback)
-        {
-            int port;
-            return int.TryParse(text, out port) ? port : fallback;
+            btnCancel.Enabled = busy;
         }
     }
 }

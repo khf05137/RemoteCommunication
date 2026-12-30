@@ -35,7 +35,7 @@ namespace CommonNetTestApp
             this.lblHost = new System.Windows.Forms.Label();
             this.txtHost = new System.Windows.Forms.TextBox();
             this.lblPort = new System.Windows.Forms.Label();
-            this.txtPort = new System.Windows.Forms.TextBox();
+            this.numPort = new System.Windows.Forms.NumericUpDown();
             this.lblUser = new System.Windows.Forms.Label();
             this.txtUser = new System.Windows.Forms.TextBox();
             this.lblPassword = new System.Windows.Forms.Label();
@@ -47,12 +47,14 @@ namespace CommonNetTestApp
             this.lblTimeout = new System.Windows.Forms.Label();
             this.numTimeout = new System.Windows.Forms.NumericUpDown();
             this.btnExecute = new System.Windows.Forms.Button();
+            this.btnCancel = new System.Windows.Forms.Button();
             this.txtOutput = new System.Windows.Forms.TextBox();
             this.layoutControl.SuspendLayout();
             this.grpConnection.SuspendLayout();
             this.tblConnection.SuspendLayout();
             this.cmdPanel.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.numTimeout)).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)(this.numPort)).BeginInit();
             this.SuspendLayout();
             // 
             // layoutControl
@@ -90,7 +92,7 @@ namespace CommonNetTestApp
             this.tblConnection.Controls.Add(this.lblHost, 0, 0);
             this.tblConnection.Controls.Add(this.txtHost, 1, 0);
             this.tblConnection.Controls.Add(this.lblPort, 0, 1);
-            this.tblConnection.Controls.Add(this.txtPort, 1, 1);
+            this.tblConnection.Controls.Add(this.numPort, 1, 1);
             this.tblConnection.Controls.Add(this.lblUser, 0, 2);
             this.tblConnection.Controls.Add(this.txtUser, 1, 2);
             this.tblConnection.Controls.Add(this.lblPassword, 0, 3);
@@ -136,15 +138,15 @@ namespace CommonNetTestApp
             this.lblPort.TabIndex = 2;
             this.lblPort.Text = "ポート";
             // 
-            // txtPort
+            // numPort
             // 
-            this.txtPort.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) 
-            | System.Windows.Forms.AnchorStyles.Right)));
-            this.txtPort.Location = new System.Drawing.Point(110, 31);
-            this.txtPort.Name = "txtPort";
-            this.txtPort.Size = new System.Drawing.Size(400, 19);
-            this.txtPort.TabIndex = 3;
-            this.txtPort.Text = "23";
+            this.numPort.Location = new System.Drawing.Point(110, 30);
+            this.numPort.Maximum = new decimal(new int[] { 65535, 0, 0, 0 });
+            this.numPort.Minimum = new decimal(new int[] { 1, 0, 0, 0 });
+            this.numPort.Name = "numPort";
+            this.numPort.Size = new System.Drawing.Size(100, 21);
+            this.numPort.TabIndex = 3;
+            this.numPort.Value = new decimal(new int[] { 23, 0, 0, 0 });
             // 
             // lblUser
             // 
@@ -204,8 +206,9 @@ namespace CommonNetTestApp
             // 
             // cmdPanel
             // 
-            this.cmdPanel.ColumnCount = 4;
+            this.cmdPanel.ColumnCount = 5;
             this.cmdPanel.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 100F));
+            this.cmdPanel.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.AutoSize));
             this.cmdPanel.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.AutoSize));
             this.cmdPanel.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.AutoSize));
             this.cmdPanel.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.AutoSize));
@@ -213,6 +216,7 @@ namespace CommonNetTestApp
             this.cmdPanel.Controls.Add(this.lblTimeout, 1, 0);
             this.cmdPanel.Controls.Add(this.numTimeout, 2, 0);
             this.cmdPanel.Controls.Add(this.btnExecute, 3, 0);
+            this.cmdPanel.Controls.Add(this.btnCancel, 4, 0);
             this.cmdPanel.Dock = System.Windows.Forms.DockStyle.Fill;
             this.cmdPanel.Location = new System.Drawing.Point(3, 164);
             this.cmdPanel.Name = "cmdPanel";
@@ -233,16 +237,16 @@ namespace CommonNetTestApp
             // 
             this.lblTimeout.Anchor = System.Windows.Forms.AnchorStyles.Left;
             this.lblTimeout.AutoSize = true;
-            this.lblTimeout.Location = new System.Drawing.Point(649, 8);
+            this.lblTimeout.Location = new System.Drawing.Point(560, 8);
             this.lblTimeout.Name = "lblTimeout";
-            this.lblTimeout.Size = new System.Drawing.Size(85, 12);
+            this.lblTimeout.Size = new System.Drawing.Size(115, 12);
             this.lblTimeout.TabIndex = 1;
-            this.lblTimeout.Text = "制限時間 (ms)";
+            this.lblTimeout.Text = "コマンド制限時間 (ms)";
             // 
             // numTimeout
             // 
             this.numTimeout.Anchor = System.Windows.Forms.AnchorStyles.Left;
-            this.numTimeout.Location = new System.Drawing.Point(740, 4);
+            this.numTimeout.Location = new System.Drawing.Point(679, 4);
             this.numTimeout.Maximum = new decimal(new int[] { 300000, 0, 0, 0 });
             this.numTimeout.Minimum = new decimal(new int[] { 1000, 0, 0, 0 });
             this.numTimeout.Name = "numTimeout";
@@ -253,13 +257,25 @@ namespace CommonNetTestApp
             // btnExecute
             // 
             this.btnExecute.Anchor = System.Windows.Forms.AnchorStyles.Right;
-            this.btnExecute.Location = new System.Drawing.Point(816, 3);
+            this.btnExecute.Location = new System.Drawing.Point(755, 3);
             this.btnExecute.Name = "btnExecute";
             this.btnExecute.Size = new System.Drawing.Size(45, 25);
             this.btnExecute.TabIndex = 3;
             this.btnExecute.Text = "実行";
             this.btnExecute.UseVisualStyleBackColor = true;
             this.btnExecute.Click += new System.EventHandler(this.btnExecute_Click);
+            // 
+            // btnCancel
+            // 
+            this.btnCancel.Anchor = System.Windows.Forms.AnchorStyles.Right;
+            this.btnCancel.Enabled = false;
+            this.btnCancel.Location = new System.Drawing.Point(806, 3);
+            this.btnCancel.Name = "btnCancel";
+            this.btnCancel.Size = new System.Drawing.Size(55, 25);
+            this.btnCancel.TabIndex = 4;
+            this.btnCancel.Text = "キャンセル";
+            this.btnCancel.UseVisualStyleBackColor = true;
+            this.btnCancel.Click += new System.EventHandler(this.btnCancel_Click);
             // 
             // txtOutput
             // 
@@ -286,6 +302,7 @@ namespace CommonNetTestApp
             this.cmdPanel.ResumeLayout(false);
             this.cmdPanel.PerformLayout();
             ((System.ComponentModel.ISupportInitialize)(this.numTimeout)).EndInit();
+            ((System.ComponentModel.ISupportInitialize)(this.numPort)).EndInit();
             this.ResumeLayout(false);
         }
 
@@ -297,7 +314,7 @@ namespace CommonNetTestApp
         private System.Windows.Forms.Label lblHost;
         private System.Windows.Forms.TextBox txtHost;
         private System.Windows.Forms.Label lblPort;
-        private System.Windows.Forms.TextBox txtPort;
+        private System.Windows.Forms.NumericUpDown numPort;
         private System.Windows.Forms.Label lblUser;
         private System.Windows.Forms.TextBox txtUser;
         private System.Windows.Forms.Label lblPassword;
@@ -309,6 +326,7 @@ namespace CommonNetTestApp
         private System.Windows.Forms.Label lblTimeout;
         private System.Windows.Forms.NumericUpDown numTimeout;
         private System.Windows.Forms.Button btnExecute;
+        private System.Windows.Forms.Button btnCancel;
         private System.Windows.Forms.TextBox txtOutput;
     }
 }
